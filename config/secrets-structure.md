@@ -8,7 +8,7 @@
 
 ### Shopify
 
-```
+```text
 === Shopify ===
 
 Store URL: [URL вашего магазина]
@@ -27,7 +27,8 @@ Store ID: [ID магазина] (опционально)
 ### eBay
 
 #### eBay.com
-```
+
+```text
 === eBay.com ===
 
 Логин: [логин]
@@ -45,7 +46,8 @@ Redirect URI: [URI]
 ```
 
 #### eBay.de
-```
+
+```text
 === eBay.de ===
 
 Логин: [логин]
@@ -63,7 +65,7 @@ Redirect URI: [URI]
 
 ### Meta (Facebook/Instagram)
 
-```
+```text
 === Meta Business Suite ===
 
 Business ID: [ID]
@@ -81,7 +83,7 @@ ID каталогов: [ID] (если используются)
 
 ### AutoDS
 
-```
+```text
 === AutoDS ===
 
 Логин: [логин]
@@ -97,7 +99,8 @@ API Key: [ключ]
 ### n8n
 
 #### Cloud версия
-```
+
+```text
 === n8n Cloud ===
 
 Instance URL: [URL]
@@ -110,7 +113,8 @@ Instance URL: [URL]
 ```
 
 #### Self-hosted версия
-```
+
+```text
 === n8n Self-hosted ===
 
 Instance URL: [URL]
@@ -126,7 +130,7 @@ IP адрес сервера: [IP] (если применимо)
 
 ### OpenAI
 
-```
+```text
 === OpenAI API ===
 
 API Key: [ключ] (начинается с sk-)
@@ -142,7 +146,7 @@ API Key: [ключ] (начинается с sk-)
 
 ### Telegram
 
-```
+```text
 === Telegram Bot ===
 
 Bot Token: [токен от BotFather]
@@ -156,7 +160,7 @@ Group Chat IDs: [список ID групповых чатов и их назн�
 
 ### Supabase
 
-```
+```text
 === Supabase ===
 
 Project URL: [URL проекта]
@@ -164,6 +168,40 @@ anon key: [публичный ключ]
 service_role key: [приватный ключ] (храните в секрете!)
 Database password: [пароль для прямого доступа к БД]
 Ссылка на документацию по текущей схеме: [ссылка]
+
+Статус: [подключено/тестируется/в проде]
+Дата последней проверки: [дата]
+Дата последней ротации: [дата]
+Ответственный: [имя]
+```
+
+### Google API
+
+```text
+=== Google API ===
+
+API Key: [ключ] (начинается с AIza...)
+Client ID: [ID клиента OAuth]
+Client Secret: [секрет клиента OAuth]
+OAuth Token: [токен OAuth] (если используется)
+Project ID: [ID проекта Google Cloud]
+Список включённых API: [список] (например: Sheets API, Drive API, Chrome Web Store API)
+
+Статус: [подключено/тестируется/в проде]
+Дата последней проверки: [дата]
+Дата последней ротации: [дата]
+Ответственный: [имя]
+```
+
+### Chrome Extension
+
+```text
+=== Chrome Extension ===
+
+Extension ID: [ID расширения]
+Client ID: [ID клиента для OAuth]
+Client Secret: [секрет клиента для OAuth]
+Web Store API Key: [ключ для Chrome Web Store API] (если используется)
 
 Статус: [подключено/тестируется/в проде]
 Дата последней проверки: [дата]
@@ -185,4 +223,3 @@ Database password: [пароль для прямого доступа к БД]
 
 - [SECRETS_MANAGEMENT.md](../docs/SECRETS_MANAGEMENT.md) - Полная документация по управлению секретами
 - [credentials.template.json](credentials.template.json) - Шаблон для локального хранения (только для разработки)
-

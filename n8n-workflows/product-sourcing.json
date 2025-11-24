@@ -14,7 +14,12 @@
     },
     {
       "parameters": {
-        "model": "gpt-4-turbo-preview",
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 2000
+        },
+        "note": "Рекомендуется: DeepSeek Chat V3 ($0.00014/1K) или локальные модели Ollama (бесплатно). См. docs/AI_MODELS_OPTIMIZATION.md",
         "messages": {
           "values": [
             {
@@ -99,7 +104,12 @@
     },
     {
       "parameters": {
-        "model": "gpt-4-turbo-preview",
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.8,
+          "maxTokens": 1500
+        },
+        "note": "Рекомендуется: DeepSeek Chat V3 ($0.00014/1K) или локальные модели Ollama (бесплатно). См. docs/AI_MODELS_OPTIMIZATION.md",
         "messages": {
           "values": [
             {

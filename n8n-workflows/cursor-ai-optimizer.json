@@ -25,38 +25,41 @@
     },
     {
       "parameters": {
-        "model": "gpt-4-turbo-preview",
-        "options": {
-          "temperature": 0.7,
-          "maxTokens": 3000
-        },
-        "messages": {
-          "values": [
+        "url": "={{ $env.SUPABASE_URL }}/functions/v1/ai-router",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
             {
-              "role": "system",
-              "content": "=You are Cursor AI integrated into dropshipping automation system.\n\nProject Rules:\n{{ $json.project_rules.join('\\n') }}\n\nYour task: Optimize agent code, fix errors, and provide detailed documentation.\n\nResponse format:\n```javascript\n// Optimized code here\n```\n\nExplanation:\n[Your explanation]\n\nUpdated Documentation:\n[Documentation]\n\nTest Cases:\n[Test cases]"
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
             },
             {
-              "role": "user",
-              "content": "=Agent: {{ $json.agent }}\n\nCurrent Code:\n```javascript\n{{ $json.current_code }}\n```\n\nErrors:\n{{ $json.errors.join('\\n') }}\n\nOptimization Request:\n{{ $json.request }}\n\nTimestamp: {{ $json.timestamp }}"
+              "name": "Content-Type",
+              "value": "application/json"
             }
           ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"task_type\": \"code_optimization\",\n  \"prompt\": `You are Cursor AI integrated into dropshipping automation system.\\n\\nProject Rules:\\n${$json.project_rules.join('\\n')}\\n\\nYour task: Optimize agent code, fix errors, and provide detailed documentation.\\n\\nAgent: ${$json.agent}\\n\\nCurrent Code:\\n\\`\\`\\`javascript\\n${$json.current_code}\\n\\`\\`\\`\\n\\nErrors:\\n${$json.errors.join('\\n')}\\n\\nOptimization Request:\\n${$json.request}\\n\\nTimestamp: ${$json.timestamp}\\n\\nResponse format:\\n\\`\\`\\`javascript\\n// Optimized code here\\n\\`\\`\\`\\n\\nExplanation:\\n[Your explanation]\\n\\nUpdated Documentation:\\n[Documentation]\\n\\nTest Cases:\\n[Test cases]`,\n  \"model_preference\": null,\n  \"use_cache\": true,\n  \"temperature\": 0.2,\n  \"max_tokens\": 4000\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false
+            }
+          }
         }
       },
-      "name": "Cursor AI - OpenAI API",
-      "type": "n8n-nodes-base.openAi",
-      "typeVersion": 1,
+      "name": "Cursor AI - DeepSeek/Ollama Router",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
       "position": [650, 300],
-      "credentials": {
-        "openAiApi": {
-          "id": "1",
-          "name": "OpenAI API"
-        }
-      }
+      "notes": "⭐ Использует Supabase Edge Function для автоматического выбора:\n- Приоритет 1: Ollama Codellama (локально, бесплатно)\n- Приоритет 2: DeepSeek Coder V3 (облако, $0.00014/1K)\n- Fallback: GPT-5.1 (только для критичных задач)\n\nСм. docs/AI_MODELS_OPTIMIZATION.md"
     },
     {
       "parameters": {
-        "functionCode": "// Parse Cursor AI response\nconst aiResponse = $input.item.json.message.content;\n\n// Extract code\nconst codeMatch = aiResponse.match(/```(?:javascript|typescript)?\\n([\\s\\S]*?)\\n```/);\nconst optimizedCode = codeMatch ? codeMatch[1] : null;\n\n// Extract explanation\nconst explanationMatch = aiResponse.match(/Explanation:[\\s\\S]*?\\n([\\s\\S]*?)(?=Updated Documentation:|Test Cases:|$)/);\nconst explanation = explanationMatch ? explanationMatch[1].trim() : '';\n\n// Extract documentation\nconst documentationMatch = aiResponse.match(/Updated Documentation:[\\s\\S]*?\\n([\\s\\S]*?)(?=Test Cases:|$)/);\nconst documentation = documentationMatch ? documentationMatch[1].trim() : '';\n\n// Extract test cases\nconst testCasesMatch = aiResponse.match(/Test Cases:[\\s\\S]*?\\n([\\s\\S]*?)$/);\nconst testCases = testCasesMatch ? testCasesMatch[1].trim() : '';\n\nif (!optimizedCode) {\n  throw new Error('Failed to extract optimized code from AI response');\n}\n\nreturn {\n  json: {\n    agent: $node['Prepare Context'].json.agent,\n    optimized_code: optimizedCode,\n    explanation: explanation,\n    documentation: documentation,\n    test_cases: testCases,\n    timestamp: new Date().toISOString(),\n    original_request: $node['Prepare Context'].json.request\n  }\n};"
+        "functionCode": "// Parse AI Router response (DeepSeek/Ollama через Supabase Edge Function)\nconst routerResponse = $input.item.json;\nconst aiResponse = routerResponse.response || routerResponse.message?.content || '';\n\n// Extract code\nconst codeMatch = aiResponse.match(/```(?:javascript|typescript)?\\n([\\s\\S]*?)\\n```/);\nconst optimizedCode = codeMatch ? codeMatch[1] : null;\n\n// Extract explanation\nconst explanationMatch = aiResponse.match(/Explanation:[\\s\\S]*?\\n([\\s\\S]*?)(?=Updated Documentation:|Test Cases:|$)/);\nconst explanation = explanationMatch ? explanationMatch[1].trim() : '';\n\n// Extract documentation\nconst documentationMatch = aiResponse.match(/Updated Documentation:[\\s\\S]*?\\n([\\s\\S]*?)(?=Test Cases:|$)/);\nconst documentation = documentationMatch ? documentationMatch[1].trim() : '';\n\n// Extract test cases\nconst testCasesMatch = aiResponse.match(/Test Cases:[\\s\\S]*?\\n([\\s\\S]*?)$/);\nconst testCases = testCasesMatch ? testCasesMatch[1].trim() : '';\n\nif (!optimizedCode) {\n  throw new Error('Failed to extract optimized code from AI response');\n}\n\nreturn {\n  json: {\n    agent: $node['Prepare Context'].json.agent,\n    optimized_code: optimizedCode,\n    explanation: explanation,\n    documentation: documentation,\n    test_cases: testCases,\n    timestamp: new Date().toISOString(),\n    original_request: $node['Prepare Context'].json.request,\n    model_used: routerResponse.model_used || 'unknown',\n    cost: routerResponse.cost || 0,\n    cached: routerResponse.cached || false\n  }\n};"
       },
       "name": "Parse AI Response",
       "type": "n8n-nodes-base.function",
@@ -75,7 +78,7 @@
     {
       "parameters": {
         "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
-        "text": "=🤖 **Cursor AI завершив оптимізацію!**\n\n**Агент**: {{ $json.agent }}\n**Час**: {{ new Date($json.timestamp).toLocaleString('uk-UA') }}\n\n**Зміни**:\n{{ $node['Parse AI Response'].json.explanation }}\n\n✅ Код оновлено\n📝 Звіт готовий\n\n_Натисніть кнопки нижче для дій_",
+        "text": "=🤖 **Cursor AI завершив оптимізацію!**\n\n**Агент**: {{ $json.agent }}\n**Модель**: {{ $node['Parse AI Response'].json.model_used }}\n**Вартість**: ${{ $node['Parse AI Response'].json.cost }}\n**Кешовано**: {{ $node['Parse AI Response'].json.cached ? '✅' : '❌' }}\n**Час**: {{ new Date($json.timestamp).toLocaleString('uk-UA') }}\n\n**Зміни**:\n{{ $node['Parse AI Response'].json.explanation }}\n\n✅ Код оновлено\n📝 Звіт готовий\n\n_Натисніть кнопки нижче для дій_",
         "additionalFields": {
           "parseMode": "Markdown",
           "replyMarkup": {

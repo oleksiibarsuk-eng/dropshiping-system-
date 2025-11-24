@@ -1,0 +1,69 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnp
+.pnp.js
+venv/
+__pycache__/
+
+# Build artifacts
+build/
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & Secrets (CRITICAL - never index secrets)
+.env
+.env.*
+!.env.example
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Secrets and credentials
+config/credentials.json
+config/credentials.local.json
+config/*.secret.json
+*.key
+*.pem
+*.cert
+id_rsa
+id_ed25519
+creds.json
+bw_session.txt
+.autopilot.json
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# n8n
+.n8n/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+
+# Backup files
+*.bak
+*.backup

@@ -18,37 +18,92 @@
 2. Найдите официального бота **BotFather** через поиск или перейдя по ссылке [t.me/BotFather](https://t.me/BotFather)
 3. Отправьте команду `/newbot` для начала создания нового бота
 4. Следуйте инструкциям BotFather:
-   - Введите имя бота (например, "Dropshipping Alerts")
-   - Введите username бота (должен заканчиваться на `bot`, например `dropshipping_alerts_bot`)
-5. Сохраните полученный **Bot Token** (начинается с `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`)
+   - Введите имя бота (например, "Dropshipping Alerts") — это имя, которое будет видно пользователям
+   - Введите username бота (должен заканчиваться на `bot`, например `dropshipping_alerts_bot`) — это уникальный идентификатор
+5. BotFather предоставит вам **dropshipping_alerts_bot** — скопируйте его немедленно
+   - Формат: `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`
+   - Токен начинается с цифр, затем двоеточие, затем буквенно-цифровая строка
+   - **Важно:** Токен показывается только один раз, сохраните его сразу
+
+**Дополнительные команды BotFather (опционально):**
+- `/setdescription` — установить описание бота
+- `/setabouttext` — установить текст "О боте"
+- `/setuserpic` — установить аватар бота
 
 ### 2. Получение Chat ID
 
 #### Для личных сообщений:
 
 1. Начните диалог с вашим ботом в Telegram
-2. Отправьте любое сообщение боту
+2. Отправьте любое сообщение боту (например, `/start` или просто "Hello")
 3. Откройте в браузере: `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
-4. Найдите в ответе поле `"chat":{"id":123456789}` — это ваш Chat ID
+   - Замените `<YOUR_BOT_TOKEN>` на ваш Bot Token
+4. Найдите в JSON ответе поле `"chat":{"id":123456789}` — это ваш Chat ID (положительное число)
+5. Скопируйте Chat ID для сохранения
+
+**Альтернативный способ через curl:**
+```bash
+curl "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates" | jq '.result[0].message.chat.id'
+```
+
+**Автоматический способ через скрипт:**
+```bash
+# Убедитесь, что вы отправили сообщение боту перед запуском
+./scripts/get_telegram_chat_id.sh 'YOUR_BOT_TOKEN'
+```
+
+Скрипт автоматически покажет все найденные Chat ID (личные и групповые) с их типами и названиями.
 
 #### Для групповых чатов:
 
 1. Добавьте бота в группу
-2. Сделайте бота администратором группы (опционально, но рекомендуется)
-3. Отправьте сообщение в группу
+2. Сделайте бота администратором группы (опционально, но рекомендуется для лучшей функциональности)
+3. Отправьте сообщение в группу (любое сообщение от любого участника)
 4. Откройте в браузере: `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
 5. Найдите в ответе поле `"chat":{"id":-123456789}` (отрицательное число для групп) — это Chat ID группы
+6. Зафиксируйте назначение каждого группового чата (например, "Alerts", "Errors", "Daily Reports")
+
+**Важно:** Для групповых чатов Chat ID будет отрицательным числом. Это нормально.
 
 ### 3. Тестирование отправки сообщений
 
 Протестируйте отправку сообщений через API:
 
+**Простое сообщение:**
 ```bash
 curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/sendMessage" \
   -d "chat_id=<YOUR_CHAT_ID>&text=Test message"
 ```
 
+**Сообщение с форматированием (Markdown):**
+```bash
+curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/sendMessage" \
+  -d "chat_id=<YOUR_CHAT_ID>&text=*Bold* _italic_ \`code\`&parse_mode=Markdown"
+```
+
+**Сообщение с форматированием (HTML):**
+```bash
+curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/sendMessage" \
+  -d "chat_id=<YOUR_CHAT_ID>&text=<b>Bold</b> <i>italic</i> <code>code</code>&parse_mode=HTML"
+```
+
 Если сообщение успешно приходит, значит базовая связка n8n → Telegram API тоже будет работать при корректной конфигурации.
+
+**Проверка успешности:**
+- Если запрос успешен, вы получите JSON ответ с `"ok":true`
+- Если есть ошибка, проверьте правильность Bot Token и Chat ID
+
+**Автоматический тест через скрипт:**
+После получения Chat ID вы можете протестировать отправку сообщения:
+
+```bash
+# Получите Chat ID
+./scripts/get_telegram_chat_id.sh 'YOUR_BOT_TOKEN'
+
+# Отправьте тестовое сообщение (замените значения)
+curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/sendMessage" \
+  -d "chat_id=<YOUR_CHAT_ID>&text=✅ Bot is working correctly!"
+```
 
 ### 4. Определение структуры уведомлений
 
@@ -71,9 +126,32 @@ Action required: Upgrade account or remove old listings
 
 Сохраните следующие данные в хранилище секретов (см. [SECRETS_MANAGEMENT.md](SECRETS_MANAGEMENT.md)):
 
-- **Bot Token** — полученный от BotFather
-- **Chat ID** — для личных сообщений
-- **Group Chat IDs** — если используются групповые чаты, список этих чатов и их назначение
+- **Bot Token** — полученный от BotFather (начинается с `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`)
+- **Chat ID** — для личных сообщений (положительное число)
+- **Group Chat IDs** — если используются групповые чаты, список этих чатов и их назначение (отрицательные числа)
+
+### Автоматическое сохранение в Bitwarden
+
+Для быстрого сохранения ключей в Bitwarden используйте скрипт:
+
+```bash
+# Убедитесь, что BW_SESSION установлен
+export BW_SESSION=$(bw unlock --raw)
+
+# Сохраните ключи
+./scripts/save_telegram_keys_to_bitwarden.sh \
+  '123456789:ABCdefGHIjklMNOpqrsTUVwxyz' \
+  '123456789' \
+  '-987654321:Alerts,-876543210:Errors'  # опционально: список групповых чатов
+```
+
+**Формат Group Chat IDs:** `chat_id1:purpose1,chat_id2:purpose2`
+
+После сохранения синхронизируйте ключи с .env (если используется):
+
+```bash
+make sync-env
+```
 
 ## Интеграция с системой
 
@@ -81,6 +159,19 @@ Telegram Bot интегрируется в систему через:
 - **n8n workflows** — для отправки уведомлений о событиях
 - **Supabase** — для логирования отправленных уведомлений
 - **Различные агенты** — для отправки алертов о критических событиях
+
+### Настройка Telegram в n8n
+
+1. Перейдите в **Credentials** → **Add Credential** → **Telegram**
+2. Введите **Bot Token** (полученный от BotFather)
+3. Сохраните credential с именем "Telegram Bot" или "Telegram"
+4. В workflow используйте node **Telegram** для отправки сообщений
+5. Настройте переменную окружения `TELEGRAM_CHAT_ID` в n8n (Settings → Environment Variables)
+
+**Пример использования в n8n:**
+- Chat ID можно указать напрямую или через переменную окружения: `={{ $env.TELEGRAM_CHAT_ID }}`
+- Поддерживается форматирование Markdown и HTML через параметр `parse_mode`
+- Можно отправлять сообщения с inline-кнопками для интерактивности
 
 ## Типы уведомлений
 
@@ -93,9 +184,14 @@ Telegram Bot интегрируется в систему через:
 5. **Доступность** — падение доступности сервисов
 6. **Ежедневные отчёты** — сводка за день
 
+## Проверка настройки
+
+После завершения настройки используйте [CHECKLIST_TELEGRAM.md](CHECKLIST_TELEGRAM.md) для проверки полноты настройки.
+
 ## Следующие шаги
 
 После настройки Telegram Bot переходите к:
 - [SETUP_SUPABASE.md](SETUP_SUPABASE.md) — Настройка Supabase
 - Настройке n8n workflows для отправки уведомлений
+- Интеграции с различными агентами для отправки алертов о критических событиях
 

@@ -59,6 +59,7 @@ id_rsa
 id_ed25519
 creds.json
 bw_session.txt
+.autopilot.json
 
 # n8n
 .n8n/
@@ -71,6 +72,10 @@ logs/
 tmp/
 temp/
 *.tmp
+
+# Accessibility check results
+accessibility-results.json
+results.json
 
 # OS
 Thumbs.db

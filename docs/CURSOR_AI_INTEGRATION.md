@@ -1,78 +1,83 @@
-# 🎨 Інтеграція Cursor AI у Workflow Дропшиппінгу
+# 🎨 Интеграция Cursor AI в Workflow Дропшиппинга
 
-## Огляд
+## Обзор
 
-Cursor AI інтегрується у систему автоматизації дропшиппінгу як інструмент для:
-1. Генерації та оптимізації промптів для агентів
-2. Розробки та дебагу n8n workflows
-3. Автоматичного рефакторингу коду агентів
-4. Аналізу помилок та пропозицій виправлень
+Cursor AI интегрируется в систему автоматизации дропшиппинга как инструмент для:
 
-## 🔧 Налаштування Cursor AI
+1. Генерации и оптимизации промптов для агентов
+2. Разработки и отладки n8n workflows
+3. Автоматического рефакторинга кода агентов
+4. Анализа ошибок и предложений исправлений
 
-### Крок 1: Встановлення Cursor AI
+## 🔧 Настройка Cursor AI
+
+### Шаг 1: Установка Cursor AI
 
 ```bash
-# Завантажити Cursor AI
+# Загрузить Cursor AI
 # https://cursor.sh/
 
-# Відкрити проект
-cursor /Users/admin/Documents/dropshipping-automation
+# Открыть проект
+cursor /Users/admin/Documents/drop\ new/dropshiping-system--2
 ```
 
-### Крок 2: Конфігурація AI Rules
+### Шаг 2: Конфигурация AI Rules
 
-Cursor автоматично завантажує правила з папки `docs/rules/`:
-- `work_documentation_rule.md` - правила документування
-- `memory-bank-instructions.md` - інструкції Memory Bank
-- `russian_language.md` - правила мови спілкування
+Cursor автоматически загружает правила из папки `.cursor/rules/`:
 
-### Крок 3: Активація Memory Bank
+- `project-standards.mdc` - стандарты проекта
+- `documentation.mdc` - правила документирования
+- `api-integrations.mdc` - стандарты API интеграций
+- `n8n-workflows.mdc` - правила n8n workflows
+- `ai-agents.mdc` - правила работы с AI агентами
+- `database.mdc` - правила работы с базой данных
 
-Cursor AI автоматично використовує Memory Bank для контексту:
+### Шаг 3: Активация Memory Bank
+
+Cursor AI автоматически использует Memory Bank для контекста:
+
 ```bash
-# Memory Bank файли в
+# Memory Bank файлы в
 docs/rules/memory-bank/
-├── brief.md          # Опис проекту
-├── context.md        # Поточний контекст
-├── architecture.md   # Архітектура
-├── tech.md          # Технології
-└── tasks.md         # Активні задачі
+├── brief.md          # Описание проекта
+├── context.md        # Текущий контекст
+├── architecture.md   # Архитектура
+├── tech.md           # Технологии
+└── product.md        # Продукт
 ```
 
-## 🤖 Cursor AI як Агент у n8n Workflow
+## 🤖 Cursor AI как Агент в n8n Workflow
 
-### Архітектура інтеграції
+### Архитектура интеграции
 
 ```yaml
 Cursor AI Agent:
-  Роль: Розробка, оптимізація та дебаг агентів
-  Функції:
-    - Генерація промптів для AI агентів
-    - Оптимізація n8n workflows
-    - Автоматичний рефакторинг коду
-    - Аналіз логів та помилок
-    - Пропозиції покращень
-  
-  Workflow інтеграція:
-    Тригер: Webhook від n8n
-    Вхід: Код агента, логи, помилки
-    Обробка: Cursor AI API
-    Вихід: Оптимізований код, виправлення
+  Роль: Разработка, оптимизация и отладка агентов
+  Функции:
+    - Генерация промптов для AI агентов
+    - Оптимизация n8n workflows
+    - Автоматический рефакторинг кода
+    - Анализ логов и ошибок
+    - Предложения улучшений
+
+  Workflow интеграция:
+    Триггер: Webhook от n8n
+    Вход: Код агента, логи, ошибки
+    Обработка: Cursor AI API
+    Выход: Оптимизированный код, исправления
 ```
 
-
-### n8n Workflow: Cursor AI Agent для оптимізації
+### n8n Workflow: Cursor AI Agent для оптимизации
 
 ```javascript
-// Node 1: Webhook Trigger - Отримання запиту на оптимізацію
+// Node 1: Webhook Trigger - Получение запроса на оптимизацию
 {
   "method": "POST",
   "path": "cursor-ai-optimize",
   "responseMode": "onReceived"
 }
 
-// Приклад payload:
+// Пример payload:
 {
   "agent_name": "Pricing-Agent",
   "code": "const calculatePrice = (cost) => { return cost * 1.45; }",
@@ -82,13 +87,13 @@ Cursor AI Agent:
 ```
 
 ```javascript
-// Node 2: Prepare Context for Cursor AI
+// Node 2: Подготовка контекста для Cursor AI
 const agentCode = $json.code;
 const errorLogs = $json.error_logs;
 const agentName = $json.agent_name;
 const request = $json.optimization_request;
 
-// Завантажити Memory Bank для контексту
+// Загрузить Memory Bank для контекста
 const memoryBank = await $http.request({
   url: 'https://api.github.com/repos/your-repo/contents/docs/rules/memory-bank',
   headers: { 'Authorization': 'token YOUR_GITHUB_TOKEN' }
@@ -111,10 +116,10 @@ return { json: context };
 ```
 
 ```javascript
-// Node 3: Call Cursor AI API (через OpenAI-compatible endpoint)
-// Cursor AI може бути викликаний через API або локально
+// Node 3: Вызов Cursor AI API (через OpenAI-compatible endpoint)
+// Cursor AI может быть вызван через API или локально
 
-// Варіант A: Через OpenAI API (якщо Cursor підтримує)
+// Вариант A: Через OpenAI API (если Cursor поддерживает)
 const response = await $http.request({
   url: 'https://api.openai.com/v1/chat/completions',
   method: 'POST',
@@ -128,7 +133,7 @@ const response = await $http.request({
       {
         role: 'system',
         content: `You are Cursor AI integrated into dropshipping automation system.
-        
+
 Memory Bank Context:
 ${JSON.stringify($json.memory_bank, null, 2)}
 
@@ -168,12 +173,11 @@ Please provide:
 return { json: response.data.choices[0].message.content };
 ```
 
-
 ```javascript
-// Node 4: Parse Cursor AI Response
+// Node 4: Парсинг ответа Cursor AI
 const aiResponse = $json;
 
-// Парсинг відповіді
+// Парсинг ответа
 const codeMatch = aiResponse.match(/```javascript\n([\s\S]*?)\n```/);
 const optimizedCode = codeMatch ? codeMatch[1] : null;
 
@@ -198,7 +202,7 @@ return {
 ```
 
 ```javascript
-// Node 5: Create Git Commit (автоматичне збереження змін)
+// Node 5: Создание Git Commit (автоматическое сохранение изменений)
 const commitMessage = `feat: ${$json.agent} optimization by Cursor AI
 
 ${$json.explanation}
@@ -221,16 +225,16 @@ await $http.request({
   body: {
     message: commitMessage,
     content: Buffer.from($json.optimized_code).toString('base64'),
-    sha: 'CURRENT_FILE_SHA' // отримати через GET запит спочатку
+    sha: 'CURRENT_FILE_SHA' // получить через GET запрос сначала
   }
 });
 ```
 
 ```javascript
-// Node 6: Update Memory Bank
+// Node 6: Обновление Memory Bank
 const memoryBankUpdate = {
   file: 'docs/rules/memory-bank/context.md',
-  content: `## Recent Changes (${new Date().toLocaleDateString('uk-UA')})
+  content: `## Recent Changes (${new Date().toLocaleDateString('ru-RU')})
 
 ### ${$json.agent} Optimization
 **By**: Cursor AI Agent
@@ -258,28 +262,27 @@ ${EXISTING_CONTEXT_CONTENT}
 await updateMemoryBank(memoryBankUpdate);
 ```
 
-
 ```javascript
-// Node 7: Send Notification via Telegram
+// Node 7: Отправка уведомления через Telegram
 const message = `
-🤖 Cursor AI Agent завершив оптимізацію!
+🤖 Cursor AI Agent завершил оптимизацию!
 
 **Агент**: ${$json.agent}
-**Час**: ${new Date($json.timestamp).toLocaleString('uk-UA')}
+**Время**: ${new Date($json.timestamp).toLocaleString('ru-RU')}
 
-**Зміни**:
+**Изменения**:
 ${$json.explanation}
 
-**Документація**:
+**Документация**:
 ${$json.documentation}
 
-**Тест-кейси**:
+**Тест-кейсы**:
 ${$json.test_cases}
 
-✅ Код оновлено в репозиторії
-📝 Memory Bank оновлено
+✅ Код обновлен в репозитории
+📝 Memory Bank обновлен
 
-Перевірити зміни: https://github.com/your-repo/commit/latest
+Проверить изменения: https://github.com/your-repo/commit/latest
 `;
 
 await $telegram.sendMessage({
@@ -289,45 +292,45 @@ await $telegram.sendMessage({
   reply_markup: {
     inline_keyboard: [
       [
-        {text: "✅ Схвалити", callback_data: `approve_${$json.timestamp}`},
-        {text: "❌ Відхилити", callback_data: `reject_${$json.timestamp}`},
-        {text: "📝 Змінити", callback_data: `modify_${$json.timestamp}`}
+        {text: "✅ Одобрить", callback_data: `approve_${$json.timestamp}`},
+        {text: "❌ Отклонить", callback_data: `reject_${$json.timestamp}`},
+        {text: "📝 Изменить", callback_data: `modify_${$json.timestamp}`}
       ]
     ]
   }
 });
 ```
 
-## 🔄 Автоматичні Workflow з Cursor AI
+## 🔄 Автоматические Workflow с Cursor AI
 
-### 1. Щоденна Оптимізація Промптів
-
-```yaml
-Schedule: Cron: 0 2 * * * (щодня о 2:00)
-
-Workflow:
-  1. Аналіз логів за останні 24 години
-  2. Виявлення неефективних промптів
-  3. Виклик Cursor AI для оптимізації
-  4. A/B тестування нових vs старих промптів
-  5. Автоматичне впровадження якщо покращення > 15%
-```
-
-### 2. Моніторинг Помилок та Автофікс
+### 1. Ежедневная Оптимизация Промптов
 
 ```yaml
-Trigger: Webhook on Error (від будь-якого агента)
+Schedule: Cron: 0 2 * * * (ежедневно в 2:00)
 
 Workflow:
-  1. Отримання error logs + stack trace
-  2. Cursor AI аналізує помилку
-  3. Генерація фіксу
-  4. Автоматичне тестування
-  5. Створення PR з виправленням
-  6. Алерт в Telegram для схвалення
+  1. Анализ логов за последние 24 часа
+  2. Выявление неэффективных промптов
+  3. Вызов Cursor AI для оптимизации
+  4. A/B тестирование новых vs старых промптов
+  5. Автоматическое внедрение если улучшение > 15%
 ```
 
-### 3. Генерація Нових Агентів
+### 2. Мониторинг Ошибок и Автофикс
+
+```yaml
+Trigger: Webhook on Error (от любого агента)
+
+Workflow:
+  1. Получение error logs + stack trace
+  2. Cursor AI анализирует ошибку
+  3. Генерация фикса
+  4. Автоматическое тестирование
+  5. Создание PR с исправлением
+  6. Алерт в Telegram для одобрения
+```
+
+### 3. Генерация Новых Агентов
 
 ```yaml
 Trigger: Manual (через Telegram команду)
@@ -335,11 +338,43 @@ Trigger: Manual (через Telegram команду)
 Команда: /create_agent [agent_name] [description]
 
 Workflow:
-  1. Cursor AI отримує опис нового агента
-  2. Генерує код на основі існуючих паттернів
-  3. Створює промпти
-  4. Генерує тести
-  5. Створює документацію
-  6. Відправляє на ревʼю через Telegram
+  1. Cursor AI получает описание нового агента
+  2. Генерирует код на основе существующих паттернов
+  3. Создает промпты
+  4. Генерирует тесты
+  5. Создает документацию
+  6. Отправляет на ревью через Telegram
 ```
 
+## Интеграция с проектом
+
+### Использование Cursor Rules
+
+Проект использует Cursor Rules в папке `.cursor/rules/`:
+
+- **project-standards.mdc** - общие стандарты проекта (всегда применяются)
+- **documentation.mdc** - правила документирования (применяются к markdown файлам)
+- **api-integrations.mdc** - стандарты API интеграций (применяются к workflows и скриптам)
+- **n8n-workflows.mdc** - правила n8n workflows (применяются к JSON файлам workflows)
+- **ai-agents.mdc** - правила AI агентов и промптов (применяются к промптам)
+- **database.mdc** - правила базы данных и Supabase (применяются к SQL и документации БД)
+
+### Работа с Memory Bank
+
+Memory Bank хранится в `docs/rules/memory-bank/` и используется для:
+
+- Сохранения контекста проекта
+- Отслеживания архитектурных решений
+- Документирования технических деталей
+- Хранения информации о продукте
+
+### Автоматизация через n8n
+
+Workflow для интеграции Cursor AI можно экспортировать из n8n и сохранить в `n8n-workflows/cursor-ai-optimizer.json`.
+
+## См. также
+
+- [AGENTS.md](../AGENTS.md) - Документация по AI агентам
+- [KB_TECH_DOCS.md](KB_TECH_DOCS.md) - Техническая документация
+- [SETUP_OPENAI.md](SETUP_OPENAI.md) - Настройка OpenAI API
+- [SETUP_N8N.md](SETUP_N8N.md) - Настройка n8n

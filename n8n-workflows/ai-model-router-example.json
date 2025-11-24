@@ -1,0 +1,180 @@
+{
+  "name": "AI Model Router Example",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-request",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Prepare request for AI Router\nconst body = $input.item.json.body;\nconst taskType = body.task_type || 'simple_analysis';\nconst prompt = body.prompt || body.message;\nconst modelPreference = body.model_preference || null;\n\n// Determine model based on task type\nlet recommendedModel = null;\nif (taskType.includes('code') || taskType.includes('optimization')) {\n  recommendedModel = 'deepseek-coder-v3';\n} else if (taskType.includes('reasoning') || taskType.includes('complex')) {\n  recommendedModel = 'deepseek-reasoner-v1';\n} else {\n  recommendedModel = 'deepseek-chat-v3';\n}\n\nreturn [{\n  json: {\n    task_type: taskType,\n    prompt: prompt,\n    model_preference: modelPreference || recommendedModel,\n    use_cache: body.use_cache !== false,\n    temperature: body.temperature || 0.7,\n    max_tokens: body.max_tokens || 2000\n  }\n}];"
+      },
+      "name": "Prepare AI Request",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.SUPABASE_URL }}/functions/v1/ai-router",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.SUPABASE_SERVICE_ROLE_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": false
+            }
+          }
+        }
+      },
+      "name": "Supabase AI Router",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [650, 300],
+      "notes": "Использует Supabase Edge Function для автоматического выбора оптимальной модели:\n- Локальные модели (Ollama) - приоритет 1 (бесплатно)\n- DeepSeek - приоритет 2 (очень дешево)\n- GPT-4o-mini/Claude Haiku - приоритет 3\n- GPT-5.1/Claude Opus - приоритет 4 (для сложных задач)\n\nСм. docs/AI_MODELS_OPTIMIZATION.md"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.cached }}",
+              "operation": "true"
+            }
+          ]
+        }
+      },
+      "name": "Was Cached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log usage metrics\nconst response = $input.item.json;\n\nconst metrics = {\n  model_used: response.model_used,\n  tokens_used: response.tokens_used || 0,\n  cost: response.cost || 0,\n  cached: response.cached || false,\n  timestamp: new Date().toISOString(),\n  task_type: $node['Prepare AI Request'].json.task_type\n};\n\n// Save to Supabase for analytics\nreturn [{ json: metrics }];"
+      },
+      "name": "Log Metrics",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1050, 200]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableName": "ai_usage_metrics",
+        "columns": "model_used,tokens_used,cost,cached,task_type,created_at",
+        "values": "={{ $json.model_used }},={{ $json.tokens_used }},={{ $json.cost }},={{ $json.cached }},={{ $json.task_type }},={{ $json.timestamp }}"
+      },
+      "name": "Save Metrics to Supabase",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1250, 200],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Format response\nconst routerResponse = $node['Supabase AI Router'].json;\n\nreturn [{\n  json: {\n    success: true,\n    response: routerResponse.response,\n    model_used: routerResponse.model_used,\n    cost: routerResponse.cost,\n    cached: routerResponse.cached,\n    fallback: routerResponse.fallback || false,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "name": "Format Response",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1050, 400]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Request": {
+      "main": [
+        [
+          {
+            "node": "Supabase AI Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase AI Router": {
+      "main": [
+        [
+          {
+            "node": "Was Cached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Was Cached?": {
+      "main": [
+        [
+          {
+            "node": "Log Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Metrics": {
+      "main": [
+        [
+          {
+            "node": "Save Metrics to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "notes": "Пример workflow для использования оптимизированной маршрутизации AI моделей через Supabase Edge Function.\n\nПреимущества:\n- Автоматический выбор оптимальной модели\n- Кэширование результатов\n- Fallback механизм\n- Логирование метрик использования\n- Экономия до 100% с локальными моделями\n\nСм. docs/AI_MODELS_OPTIMIZATION.md для деталей."
+}

@@ -274,17 +274,22 @@ async function checkARIA(page) {
       const ariaLabelledBy = input.getAttribute('aria-labelledby');
       const placeholder = input.getAttribute('placeholder');
       
-      if (!id && !ariaLabel && !ariaLabelledBy && !placeholder) {
-        const label = input.closest('label') || 
-                     document.querySelector(`label[for="${id}"]`);
-        if (!label) {
-          issues.push({
-            type: 'input-no-label',
-            element: input.tagName.toLowerCase(),
-            inputType: input.type || 'text',
-            suggestion: 'Добавьте <label>, aria-label или aria-labelledby',
-          });
-        }
+      // Проверяем наличие label различными способами
+      let label = input.closest('label');
+      
+      // Если нет вложенного label, но есть id, ищем label с атрибутом for
+      if (!label && id) {
+        label = document.querySelector(`label[for="${id}"]`);
+      }
+      
+      // Если нет label и нет других способов идентификации - это проблема
+      if (!label && !ariaLabel && !ariaLabelledBy && !placeholder) {
+        issues.push({
+          type: 'input-no-label',
+          element: input.tagName.toLowerCase(),
+          inputType: input.type || 'text',
+          suggestion: 'Добавьте <label>, aria-label или aria-labelledby',
+        });
       }
     });
     

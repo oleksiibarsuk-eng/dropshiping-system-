@@ -86,3 +86,12 @@ Thumbs.db
 *.backup
 *~
 
+
+# Personal information - prevent accidental commits
+# Email addresses as filenames
+*@*.com
+*@*.org
+*@*.net
+*@*.edu
+# Specific pattern for email files in docs
+docs/*@*

@@ -281,7 +281,7 @@ async function checkARIA(page) {
           issues.push({
             type: 'input-no-label',
             element: input.tagName.toLowerCase(),
-            type: input.type || 'text',
+            inputType: input.type || 'text',
             suggestion: 'Добавьте <label>, aria-label или aria-labelledby',
           });
         }
@@ -314,7 +314,7 @@ async function checkARIA(page) {
       } else if (issue.type === 'image-no-alt') {
         logWarning(`<img> без alt (src: ${issue.src}): ${issue.suggestion}`);
       } else if (issue.type === 'input-no-label') {
-        logWarning(`<${issue.element} type="${issue.type}"> без метки: ${issue.suggestion}`);
+        logWarning(`<${issue.element} type="${issue.inputType}"> без метки: ${issue.suggestion}`);
       } else if (issue.type === 'interactive-no-role') {
         logWarning(`<${issue.element}> интерактивный без role: ${issue.suggestion}`);
       }

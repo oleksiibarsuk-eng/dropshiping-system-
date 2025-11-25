@@ -15,6 +15,10 @@ BUILD_FAST_SCRIPT := $(SCRIPTS_DIR)/build-fast.sh
 DOCKER_BUILD_FAST_SCRIPT := $(SCRIPTS_DIR)/docker-build-fast.sh
 BUILD_METRICS_SCRIPT := $(SCRIPTS_DIR)/build-metrics.sh
 
+# Deploy scripts
+DEPLOY_PARALLEL_SCRIPT := $(SCRIPTS_DIR)/deploy_parallel.sh
+DEPLOY_AGENTS_SCRIPT := $(SCRIPTS_DIR)/deploy_parallel_agents.sh
+
 # Helper: choose package runner (pnpm > npm > yarn)
 define run_js
 if command -v pnpm >/dev/null 2>&1; then \
@@ -50,6 +54,10 @@ help:
 	@echo "  make ai-check    - Run AI pipeline (lint + test + audit)"
 	@echo "  make install     - Install JS deps"
 	@echo "  make check-tools - Verify required tools (bw, jq, node, git, .gitignore)"
+	@echo ""
+	@echo "🚀 Deployment:"
+	@echo "  make deploy-parallel - Parallel deployment of all components (Web, Supabase, n8n)"
+	@echo "  make deploy-agents   - Parallel deployment with 4 agents (Frontend, Backend, DevOps, Docs)"
 
 .PHONY: sync-env
 sync-env:
@@ -197,4 +205,35 @@ build-metrics:
 	  chmod +x $(BUILD_METRICS_SCRIPT); \
 	fi
 	@$(BUILD_METRICS_SCRIPT) stats
+
+# ============================================================
+# 🚀 DEPLOYMENT COMMANDS
+# ============================================================
+
+.PHONY: deploy-parallel
+deploy-parallel:
+	@echo "🚀 Parallel deployment of all components..."
+	@if [ ! -x "$(DEPLOY_PARALLEL_SCRIPT)" ]; then \
+	  echo "Fixing permissions for $(DEPLOY_PARALLEL_SCRIPT)..."; \
+	  chmod +x $(DEPLOY_PARALLEL_SCRIPT); \
+	fi
+	@$(DEPLOY_PARALLEL_SCRIPT)
+
+.PHONY: deploy-agents
+deploy-agents:
+	@echo "🤖 Parallel deployment with 4 agents..."
+	@if [ ! -x "$(DEPLOY_AGENTS_SCRIPT)" ]; then \
+	  echo "Fixing permissions for $(DEPLOY_AGENTS_SCRIPT)..."; \
+	  chmod +x $(DEPLOY_AGENTS_SCRIPT); \
+	fi
+	@$(DEPLOY_AGENTS_SCRIPT)
+
+.PHONY: link-supabase
+link-supabase:
+	@echo "🔗 Linking Supabase project..."
+	@if [ ! -x "$(SCRIPTS_DIR)/link_supabase.sh" ]; then \
+	  echo "Fixing permissions for $(SCRIPTS_DIR)/link_supabase.sh..."; \
+	  chmod +x $(SCRIPTS_DIR)/link_supabase.sh; \
+	fi
+	@$(SCRIPTS_DIR)/link_supabase.sh
 

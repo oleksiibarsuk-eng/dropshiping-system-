@@ -1,0 +1,100 @@
+# Dependencies
+node_modules
+.pnpm-store
+.pnp
+.pnp.js
+venv
+__pycache__
+
+# Build outputs
+.next
+out
+dist
+build
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Logs
+*.log
+logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage
+.nyc_output
+
+# Temporary files
+tmp
+temp
+*.tmp
+*.bak
+*.backup
+
+# Secrets
+config/credentials.json
+config/credentials.local.json
+*.key
+*.pem
+*.cert
+
+# Documentation
+docs
+*.md
+!README.md
+
+# n8n
+.n8n
+
+# Vercel
+.vercel
+
+# Project status files
+PROJECT_SETUP_STATUS.json
+auto_setup_state.json
+setup_checkpoints.json
+
+# Examples
+examples
+
+# Scripts (не нужны в контейнере)
+scripts
+
+# Templates
+templates
+
+# n8n workflows (не нужны в web контейнере)
+n8n-workflows
+
+# Supabase (если не используется в контейнере)
+supabase
+
+# Makefile
+Makefile
+
+# Cursor
+.cursor-api-cache.json
+.cache
+

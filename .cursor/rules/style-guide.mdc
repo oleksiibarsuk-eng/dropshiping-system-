@@ -1,0 +1,124 @@
+---
+description: Стиль кода и соглашения для проекта
+alwaysApply: true
+---
+
+# Style Guide
+
+## Стиль кода
+
+### Именование переменных
+
+- **JavaScript/TypeScript**: Используйте `camelCase` для переменных и функций
+  ```javascript
+  const userName = 'admin';
+  function calculatePrice() {}
+  ```
+
+- **Python**: Используйте `snake_case` для переменных и функций
+  ```python
+  user_name = 'admin'
+  def calculate_price():
+      pass
+  ```
+
+- **Константы**: Используйте `UPPER_SNAKE_CASE`
+  ```javascript
+  const MAX_RETRIES = 3;
+  const API_BASE_URL = 'https://api.example.com';
+  ```
+
+### Именование классов
+
+- Используйте `PascalCase` для классов
+  ```javascript
+  class ProductManager {}
+  class OrderProcessor {}
+  ```
+
+### Комментарии
+
+- **Русский язык** для документации и комментариев в коде
+- **Английский язык** для имен переменных, функций, классов
+- Используйте JSDoc для документирования функций:
+
+```javascript
+/**
+ * Рассчитывает цену товара с учетом маржи
+ * @param {number} cost - Себестоимость товара
+ * @param {number} margin - Маржа в процентах (например, 45)
+ * @returns {number} Итоговая цена
+ */
+function calculatePrice(cost, margin) {
+  return cost * (1 + margin / 100);
+}
+```
+
+### Форматирование
+
+- Используйте 2 пробела для отступов
+- Используйте одинарные кавычки для строк в JavaScript
+- Добавляйте точку с запятой в конце выражений
+- Используйте trailing commas в многострочных объектах/массивах
+
+```javascript
+const config = {
+  apiUrl: 'https://api.example.com',
+  timeout: 5000,
+  retries: 3, // trailing comma
+};
+```
+
+### Структура файлов
+
+- Импорты в начале файла
+- Константы после импортов
+- Функции и классы
+- Экспорты в конце
+
+```javascript
+// Импорты
+import { createClient } from '@supabase/supabase-js';
+
+// Константы
+const MAX_RETRIES = 3;
+
+// Функции
+function processOrder(order) {
+  // ...
+}
+
+// Экспорты
+export { processOrder };
+```
+
+## Соглашения проекта
+
+### Обработка ошибок
+
+- Всегда используйте try-catch для асинхронных операций
+- Логируйте ошибки в Supabase
+- Используйте понятные сообщения об ошибках
+
+```javascript
+try {
+  const result = await apiCall();
+  return result;
+} catch (error) {
+  console.error('Ошибка при вызове API:', error);
+  await logErrorToSupabase(error);
+  throw new Error(`Не удалось выполнить операцию: ${error.message}`);
+}
+```
+
+### Работа с API
+
+- Всегда проверяйте статус ответа
+- Используйте retry механизмы
+- Обрабатывайте rate limits
+
+### Безопасность
+
+- Никогда не хардкодите секреты
+- Используйте переменные окружения
+- Валидируйте все входные данные

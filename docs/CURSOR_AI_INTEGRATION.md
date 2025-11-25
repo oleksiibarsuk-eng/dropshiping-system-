@@ -128,7 +128,7 @@ const response = await $http.request({
     'Content-Type': 'application/json'
   },
   body: {
-    model: 'gpt-4-turbo',
+    model: 'gpt-5.1', // или 'deepseek-coder-v3' для экономии
     messages: [
       {
         role: 'system',
@@ -372,9 +372,144 @@ Memory Bank хранится в `docs/rules/memory-bank/` и используе�
 
 Workflow для интеграции Cursor AI можно экспортировать из n8n и сохранить в `n8n-workflows/cursor-ai-optimizer.json`.
 
+## 🔌 Cursor API для аналитики
+
+Cursor предоставляет API для получения аналитических данных о команде и использовании.
+
+### Настройка API ключа
+
+1. Получите API ключ в настройках Cursor (Settings → API)
+2. Сохраните ключ в хранилище секретов (1Password/Bitwarden)
+3. Используйте переменную окружения `CURSOR_API_KEY`
+
+### Использование ETag для кэширования
+
+Cursor API поддерживает ETag для оптимизации запросов и снижения нагрузки:
+
+```bash
+# Первоначальный запрос
+curl -X GET "https://api.cursor.com/analytics/team/dau" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -D headers.txt
+
+# Ответ включает: ETag: "abc123xyz"
+
+# Последующий запрос с ETag
+curl -X GET "https://api.cursor.com/analytics/team/dau" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "If-None-Match: \"abc123xyz\""
+
+# Возвращает 304 Not Modified, если данные не изменились
+```
+
+### Скрипт для работы с Cursor API
+
+В проекте есть готовый скрипт `scripts/cursor_api_client.js` для работы с Cursor API:
+
+```bash
+# Базовое использование
+node scripts/cursor_api_client.js \
+  --endpoint analytics/team/dau \
+  --api-key YOUR_API_KEY
+
+# С указанием файла кэша
+node scripts/cursor_api_client.js \
+  --endpoint analytics/team/dau \
+  --api-key YOUR_API_KEY \
+  --cache-file .cache/cursor.json
+
+# Без кэширования
+node scripts/cursor_api_client.js \
+  --endpoint analytics/team/dau \
+  --api-key YOUR_API_KEY \
+  --no-cache
+```
+
+### Интеграция в n8n Workflow
+
+Пример использования Cursor API в n8n workflow:
+
+```javascript
+// Node: HTTP Request к Cursor API
+const endpoint = 'analytics/team/dau';
+const apiKey = process.env.CURSOR_API_KEY;
+
+// Загрузить сохраненный ETag из предыдущего запроса
+const cache = $json.cache || {};
+const etag = cache[endpoint]?.etag;
+
+const headers = {
+  'Authorization': `Bearer ${apiKey}`,
+  'Content-Type': 'application/json'
+};
+
+// Добавить If-None-Match, если есть ETag
+if (etag) {
+  headers['If-None-Match'] = `"${etag}"`;
+}
+
+const response = await $http.request({
+  method: 'GET',
+  url: `https://api.cursor.com/${endpoint}`,
+  headers: headers,
+  returnFullResponse: true
+});
+
+// Обработка ответа
+if (response.statusCode === 304) {
+  // Данные не изменились - использовать кэш
+  return {
+    json: {
+      cached: true,
+      data: cache[endpoint].data,
+      message: '304 Not Modified - данные не изменились'
+    }
+  };
+}
+
+// Сохранить новый ETag и данные
+const newEtag = response.headers['etag']?.replace(/^"|"$/g, '');
+const data = response.body;
+
+return {
+  json: {
+    cached: false,
+    data: data,
+    etag: newEtag,
+    cache: {
+      ...cache,
+      [endpoint]: {
+        etag: newEtag,
+        data: data,
+        lastModified: new Date().toISOString()
+      }
+    }
+  }
+};
+```
+
+### Доступные endpoints
+
+- `analytics/team/dau` - Daily Active Users команды
+- `analytics/team/mau` - Monthly Active Users команды
+- `analytics/team/usage` - Статистика использования команды
+
+> **Примечание**: Полный список endpoints доступен в документации Cursor API
+
+### Лучшие практики
+
+1. **Всегда используйте ETag** для аналитических endpoints
+2. **Кэшируйте ETag** между запросами (в файле, БД или переменных workflow)
+3. **Обрабатывайте 304 Not Modified** - используйте кэшированные данные
+4. **Логируйте запросы** в Supabase для мониторинга
+5. **Не храните API ключи** в коде - используйте переменные окружения
+
 ## См. также
 
+- [SETUP_CURSOR_CLOUD_AGENTS_API.md](SETUP_CURSOR_CLOUD_AGENTS_API.md) - Настройка Cloud Agents API
+- [SETUP_CURSOR_CLOUD.md](SETUP_CURSOR_CLOUD.md) - Настройка Cursor Cloud
 - [AGENTS.md](../AGENTS.md) - Документация по AI агентам
 - [KB_TECH_DOCS.md](KB_TECH_DOCS.md) - Техническая документация
 - [SETUP_OPENAI.md](SETUP_OPENAI.md) - Настройка OpenAI API
+- [SETUP_CODEX.md](SETUP_CODEX.md) - Настройка Codex в Cursor
 - [SETUP_N8N.md](SETUP_N8N.md) - Настройка n8n

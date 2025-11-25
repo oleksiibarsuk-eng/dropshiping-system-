@@ -42,6 +42,35 @@ alwaysApply: false
 - Используйте очереди для управления нагрузкой
 - Реализуйте backoff стратегии при достижении лимитов
 
+## Кэширование с ETag
+
+Для API, которые поддерживают ETag (например, Cursor API):
+
+1. **Сохраняйте ETag** из заголовка ответа `ETag`
+2. **Используйте If-None-Match** в последующих запросах
+3. **Обрабатывайте 304 Not Modified** - используйте кэшированные данные
+4. **Храните ETag** между запросами (в файле, БД или переменных workflow)
+
+Пример:
+```javascript
+// Первый запрос
+const response1 = await fetch(url, { headers: { 'Authorization': `Bearer ${key}` } });
+const etag = response1.headers.get('ETag'); // "abc123xyz"
+
+// Последующий запрос с ETag
+const response2 = await fetch(url, {
+  headers: {
+    'Authorization': `Bearer ${key}`,
+    'If-None-Match': `"${etag}"`
+  }
+});
+
+if (response2.status === 304) {
+  // Данные не изменились - использовать кэш
+  return cachedData;
+}
+```
+
 ## Мониторинг
 
 - Логируйте все важные события (создание листинга, размещение заказа, ошибки)

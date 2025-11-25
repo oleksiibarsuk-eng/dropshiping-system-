@@ -13,8 +13,10 @@
 - **Ожидаемый прибыль**: €90-180 на товар, €900-2500/месяц (стартовый уровень)
 
 ### 🏗️ Технологический стек
+- **🌐 Web Interface**: Next.js 14 + TypeScript + Tailwind CSS
+- **🚀 Deployment**: Vercel (бесплатно!)
 - **Оркестратор**: n8n (Cloud или Self-hosted)
-- **LLM**: OpenAI GPT-4 Turbo
+- **LLM**: GPT-5.1 (OpenRouter), DeepSeek, Ollama (локально), Gemini (для проверки)
 - **База данных**: Supabase (PostgreSQL)
 - **Маркетплейсы**: Shopify, eBay US/DE, Facebook Marketplace
 - **Sourcing**: AutoDS, DSM Tool
@@ -45,6 +47,24 @@
 ```
 dropshipping-automation/
 ├── README.md                                  # Этот файл
+├── WEB_SETUP_GUIDE.md                        # 🆕 Руководство по запуску веб-интерфейса
+├── web/                                       # 🆕 WEB DASHBOARD
+│   ├── app/                                   # Next.js приложение
+│   │   ├── (dashboard)/                       # Dashboard с sidebar
+│   │   │   ├── page.tsx                       # Главная страница
+│   │   │   ├── products/                      # Управление товарами
+│   │   │   ├── orders/                        # Заказы
+│   │   │   ├── agents/                        # AI Агенты
+│   │   │   ├── analytics/                     # Аналитика
+│   │   │   └── settings/                      # Настройки
+│   │   ├── api/                               # API routes
+│   │   ├── layout.tsx                         # Root layout
+│   │   └── page.tsx                           # Landing page
+│   ├── components/                            # React компоненты
+│   ├── lib/                                   # Утилиты и клиенты
+│   ├── package.json
+│   ├── vercel.json                            # Vercel конфигурация
+│   └── README.md                              # Документация web
 ├── docs/
 │   ├── ARCHITECTURE_OVERVIEW.md              # Общий обзор архитектуры
 │   ├── KNOWLEDGE_BASE.md                     # Полная база знаний
@@ -100,8 +120,35 @@ dropshipping-automation/
 
 ## 🚀 Быстрый старт
 
+### 🌐 Новинка: Web Dashboard (рекомендуется!)
+
+Запустите визуальный интерфейс за 3 минуты:
+
+```bash
+# 1. Установите зависимости
+make web-install
+
+# 2. Настройте окружение (см. WEB_SETUP_GUIDE.md)
+cd web
+cp .env.local.example .env.local
+# Отредактируйте .env.local с вашими Supabase ключами
+
+# 3. Запустите dev сервер
+make web-dev
+```
+
+Откройте [http://localhost:3000](http://localhost:3000) в браузере!
+
+📖 **Документация**:
+- 🚀 [START_HERE.md](START_HERE.md) - Начните здесь
+- 📚 [DOCS_INDEX.md](DOCS_INDEX.md) - Индекс всей документации
+- 📖 [WEB_SETUP_GUIDE.md](WEB_SETUP_GUIDE.md) - Детальное руководство
+- ⚡ [QUICK_START_WEB.md](QUICK_START_WEB.md) - Быстрый старт
+
+---
+
 ### Предварительные требования
-- Node.js 18+ (для n8n)
+- Node.js 18+ (для n8n и web dashboard)
 - Аккаунты: Shopify, eBay US/DE, Meta Business, AutoDS
 - OpenAI API ключ
 - Telegram Bot

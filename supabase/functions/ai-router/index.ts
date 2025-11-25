@@ -28,23 +28,27 @@ interface ModelResponse {
 
 // Конфигурация моделей
 const MODELS = {
-  // Локальные модели (приоритет 1)
+  // Локальные модели (приоритет 1) - Ollama
   local: {
-    'codellama': { endpoint: 'http://localhost:11434/api/generate', cost: 0 },
-    'deepseek-coder': { endpoint: 'http://localhost:11434/api/generate', cost: 0 },
-    'llama3.1': { endpoint: 'http://localhost:11434/api/generate', cost: 0 },
+    'codellama': { endpoint: 'http://localhost:11434/api/generate', cost: 0, provider: 'ollama' },
+    'deepseek-coder': { endpoint: 'http://localhost:11434/api/generate', cost: 0, provider: 'ollama' },
+    'llama3.1': { endpoint: 'http://localhost:11434/api/generate', cost: 0, provider: 'ollama' },
+    'mistral': { endpoint: 'http://localhost:11434/api/generate', cost: 0, provider: 'ollama' },
   },
   // Дешевые облачные (приоритет 2)
   cheap: {
     'deepseek-coder-v3': { provider: 'deepseek', cost: 0.00014 },
     'deepseek-chat-v3': { provider: 'deepseek', cost: 0.00014 },
+    'deepseek-reasoner-v1': { provider: 'deepseek', cost: 0.00055 },
     'gpt-4o-mini': { provider: 'openai', cost: 0.00015 },
+    'gemini-2.0-flash': { provider: 'google', cost: 0.000075 },
     'claude-haiku-3.5': { provider: 'anthropic', cost: 0.00025 },
   },
   // Дорогие качественные (приоритет 3)
   premium: {
     'gpt-5.1': { provider: 'openrouter', cost: 0.005 },
     'claude-opus-4.1': { provider: 'anthropic', cost: 0.015 },
+    'gemini-2.0-flash-thinking': { provider: 'google', cost: 0.000075 },
   }
 }
 
@@ -60,19 +64,25 @@ function selectModel(taskType: string, modelPreference?: string): { model: strin
   }
 
   // ⭐ Автоматический выбор на основе типа задачи
-  // Приоритет: Локальные модели (Ollama) → DeepSeek → Premium модели
+  // Приоритет: Локальные модели (Ollama) → DeepSeek → Gemini (для проверки) → Premium модели
   const taskModelMap: Record<string, { model: string, category: string }> = {
     'code_generation': { model: 'codellama', category: 'local' },
-    'code_review': { model: 'claude-opus-4.1', category: 'premium' },
+    'code_review': { model: 'codellama', category: 'local' }, // Ollama first, fallback to deepseek-coder-v3
     'code_optimization': { model: 'codellama', category: 'local' }, // Ollama first, fallback to deepseek-coder-v3
     'text_generation': { model: 'llama3.1', category: 'local' },
     'simple_analysis': { model: 'llama3.1', category: 'local' }, // Ollama first, fallback to deepseek-chat-v3
+    'product_planning': { model: 'llama3.1', category: 'local' }, // Ollama first, fallback to deepseek-chat-v3
+    'content_generation': { model: 'deepseek-chat-v3', category: 'cheap' },
+    'listing_generation': { model: 'deepseek-chat-v3', category: 'cheap' },
     'complex_analysis': { model: 'deepseek-reasoner-v1', category: 'cheap' },
     'complex_reasoning': { model: 'deepseek-reasoner-v1', category: 'cheap' },
     'architecture': { model: 'gpt-5.1', category: 'premium' }, // Only for critical architecture changes
+    'strategic_analysis': { model: 'gpt-5.1', category: 'premium' },
+    'verification': { model: 'gemini-2.0-flash', category: 'cheap' }, // Use Gemini for verification
+    'quality_check': { model: 'gemini-2.0-flash', category: 'cheap' }, // Use Gemini for quality checks
   }
 
-  return taskModelMap[taskType] || { model: 'gpt-4o-mini', category: 'cheap' }
+  return taskModelMap[taskType] || { model: 'deepseek-chat-v3', category: 'cheap' }
 }
 
 // Вызов локальной модели Ollama
@@ -205,6 +215,12 @@ async function callOpenRouter(model: string, prompt: string, temperature = 0.7, 
   const apiKey = Deno.env.get('OPENROUTER_API_KEY')
   if (!apiKey) throw new Error('OPENROUTER_API_KEY not set')
 
+  const modelMap: Record<string, string> = {
+    'gpt-5.1': 'openai/gpt-5.1',
+  }
+
+  const openrouterModel = modelMap[model] || 'openai/gpt-5.1'
+
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -213,7 +229,7 @@ async function callOpenRouter(model: string, prompt: string, temperature = 0.7, 
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'openai/gpt-5.1',
+      model: openrouterModel,
       messages: [{ role: 'user', content: prompt }],
       temperature,
       max_tokens: maxTokens,
@@ -227,6 +243,43 @@ async function callOpenRouter(model: string, prompt: string, temperature = 0.7, 
 
   const data = await response.json()
   return data.choices[0].message.content
+}
+
+// Вызов Google Gemini API
+async function callGemini(model: string, prompt: string, temperature = 0.7, maxTokens = 2000): Promise<string> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY')
+  if (!apiKey) throw new Error('GOOGLE_API_KEY not set')
+
+  const modelMap: Record<string, string> = {
+    'gemini-2.0-flash': 'gemini-2.0-flash-exp',
+    'gemini-2.0-flash-thinking': 'gemini-2.0-flash-thinking-exp',
+  }
+
+  const geminiModel = modelMap[model] || 'gemini-2.0-flash-exp'
+
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      contents: [{
+        parts: [{ text: prompt }]
+      }],
+      generationConfig: {
+        temperature,
+        maxOutputTokens: maxTokens,
+      }
+    })
+  })
+
+  if (!response.ok) {
+    const error = await response.text()
+    throw new Error(`Gemini error: ${error}`)
+  }
+
+  const data = await response.json()
+  return data.candidates[0].content.parts[0].text
 }
 
 // Кэширование результатов
@@ -282,62 +335,83 @@ serve(async (req) => {
 
     // Выбор модели
     const { model, category } = selectModel(task_type, model_preference)
-    const modelConfig = MODELS[category][model]
 
     let response: string
     let tokensUsed = 0
     let cost = 0
+    let finalModel = model
+    let finalCategory = category
+    const startTime = Date.now() // Начало измерения времени
 
     try {
       // ⭐ Приоритет 1: Попытка использовать локальную модель (Ollama) - бесплатно
-      if (category === 'local') {
+      if (finalCategory === 'local') {
         try {
-          response = await callOllama(model, prompt, temperature, max_tokens)
+          response = await callOllama(finalModel, prompt, temperature, max_tokens)
           cost = 0
         } catch (ollamaError) {
           // Fallback to DeepSeek if Ollama unavailable
           console.log(`Ollama unavailable, falling back to DeepSeek: ${ollamaError.message}`)
-          if (taskType.includes('code')) {
-            model = 'deepseek-coder-v3'
-            category = 'cheap'
+          if (task_type.includes('code')) {
+            finalModel = 'deepseek-coder-v3'
+            finalCategory = 'cheap'
           } else {
-            model = 'deepseek-chat-v3'
-            category = 'cheap'
+            finalModel = 'deepseek-chat-v3'
+            finalCategory = 'cheap'
           }
-          const modelConfig = MODELS[category][model]
-          response = await callDeepSeek(model, prompt, temperature, max_tokens)
+          const modelConfig = MODELS[finalCategory][finalModel]
+          response = await callDeepSeek(finalModel, prompt, temperature, max_tokens)
           tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
           cost = (tokensUsed / 1000) * modelConfig.cost
         }
-      } else if (modelConfig.provider === 'openai') {
-        response = await callOpenAI(model, prompt, temperature, max_tokens)
-        tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
-        cost = (tokensUsed / 1000) * modelConfig.cost
-      } else if (modelConfig.provider === 'anthropic') {
-        response = await callAnthropic(model, prompt, temperature, max_tokens)
-        tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
-        cost = (tokensUsed / 1000) * modelConfig.cost
-      } else if (modelConfig.provider === 'deepseek') {
-        response = await callDeepSeek(model, prompt, temperature, max_tokens)
-        tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
-        cost = (tokensUsed / 1000) * modelConfig.cost
-      } else if (modelConfig.provider === 'openrouter') {
-        response = await callOpenRouter(model, prompt, temperature, max_tokens)
-        tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
-        cost = (tokensUsed / 1000) * modelConfig.cost
       } else {
-        throw new Error(`Unknown provider for model ${model}`)
+        const modelConfig = MODELS[finalCategory][finalModel]
+        if (modelConfig.provider === 'openai') {
+          response = await callOpenAI(finalModel, prompt, temperature, max_tokens)
+          tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+          cost = (tokensUsed / 1000) * modelConfig.cost
+        } else if (modelConfig.provider === 'anthropic') {
+          response = await callAnthropic(finalModel, prompt, temperature, max_tokens)
+          tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+          cost = (tokensUsed / 1000) * modelConfig.cost
+        } else if (modelConfig.provider === 'deepseek') {
+          response = await callDeepSeek(finalModel, prompt, temperature, max_tokens)
+          tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+          cost = (tokensUsed / 1000) * modelConfig.cost
+        } else if (modelConfig.provider === 'openrouter') {
+          response = await callOpenRouter(finalModel, prompt, temperature, max_tokens)
+          tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+          cost = (tokensUsed / 1000) * modelConfig.cost
+        } else if (modelConfig.provider === 'google') {
+          response = await callGemini(finalModel, prompt, temperature, max_tokens)
+          tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+          cost = (tokensUsed / 1000) * modelConfig.cost
+        } else {
+          throw new Error(`Unknown provider for model ${finalModel}`)
+        }
       }
 
       // Кэширование результата
       if (use_cache) {
         const promptHash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(prompt))
           .then(hash => Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join(''))
-        await cacheResponse(supabase, promptHash, response, model)
+        await cacheResponse(supabase, promptHash, response, finalModel)
       }
 
+      // Логирование метрик
+      const executionTime = Date.now() - startTime
+      await supabase.from('ai_usage_metrics').insert({
+        model_used: finalModel,
+        tokens_used: tokensUsed,
+        cost,
+        cached: false,
+        task_type: task_type,
+        success: true,
+        execution_time_ms: executionTime,
+      })
+
       const result: ModelResponse = {
-        model_used: model,
+        model_used: finalModel,
         response,
         tokens_used: tokensUsed,
         cost,
@@ -350,25 +424,70 @@ serve(async (req) => {
       )
     } catch (error) {
       // Fallback на более дешевую модель при ошибке
-      if (category !== 'cheap') {
-        console.error(`Error with ${model}, trying fallback:`, error)
-        const fallbackModel = 'gpt-4o-mini'
-        response = await callOpenAI(fallbackModel, prompt, temperature, max_tokens)
-        tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
-        cost = (tokensUsed / 1000) * 0.00015
+      if (finalCategory !== 'cheap') {
+        console.error(`Error with ${finalModel}, trying fallback:`, error)
+        // Приоритет fallback: DeepSeek → GPT-4o-mini → Gemini
+        const fallbackModel = task_type.includes('code') ? 'deepseek-coder-v3' : 'deepseek-chat-v3'
+        try {
+          // Попытка использовать DeepSeek как fallback
+          if (fallbackModel.includes('deepseek')) {
+            response = await callDeepSeek(fallbackModel, prompt, temperature, max_tokens)
+            tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+            cost = (tokensUsed / 1000) * 0.00014
+          } else {
+            response = await callOpenAI(fallbackModel, prompt, temperature, max_tokens)
+            tokensUsed = Math.ceil(prompt.length / 4) + Math.ceil(response.length / 4)
+            cost = (tokensUsed / 1000) * 0.00015
+          }
 
-        return new Response(
-          JSON.stringify({
+          // Логирование метрик fallback
+          const fallbackExecutionTime = Date.now() - startTime
+          await supabase.from('ai_usage_metrics').insert({
             model_used: fallbackModel,
-            response,
             tokens_used: tokensUsed,
             cost,
             cached: false,
-            fallback: true,
-          } as ModelResponse),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
+            task_type: task_type,
+            success: true,
+            execution_time_ms: fallbackExecutionTime,
+          })
+
+          return new Response(
+            JSON.stringify({
+              model_used: fallbackModel,
+              response,
+              tokens_used: tokensUsed,
+              cost,
+              cached: false,
+              fallback: true,
+            } as ModelResponse),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          )
+        } catch (fallbackError) {
+          // Логирование ошибки
+          await supabase.from('ai_usage_metrics').insert({
+            model_used: finalModel,
+            tokens_used: 0,
+            cost: 0,
+            cached: false,
+            task_type: task_type,
+            success: false,
+            error_message: `${error.message}; Fallback error: ${fallbackError.message}`,
+          })
+          throw fallbackError
+        }
       }
+      
+      // Логирование ошибки
+      await supabase.from('ai_usage_metrics').insert({
+        model_used: finalModel,
+        tokens_used: 0,
+        cost: 0,
+        cached: false,
+        task_type: task_type,
+        success: false,
+        error_message: error.message,
+      })
       throw error
     }
   } catch (error) {

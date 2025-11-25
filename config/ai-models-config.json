@@ -1,463 +1,192 @@
 {
   "models": {
     "gpt-5.1": {
-      "name": "gpt-5.1",
-      "provider": "openrouter",
-      "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+      "name": "GPT-5.1",
       "cost_per_1k_input": 0.005,
       "cost_per_1k_output": 0.015,
       "use_cases": [
-        "multi_file_refactors",
-        "architecture_changes",
-        "complex_migrations",
-        "agent_like_tasks",
-        "whole_repo_analysis"
-      ],
-      "max_tokens": 128000,
-      "temperature_range": [0.0, 0.2],
-      "priority": "highest",
-      "requires_api_key": "OPENROUTER_API_KEY",
-      "note": "Используется через OpenRouter, требует детерминистической работы"
-    },
-    "gpt-4o": {
-      "name": "gpt-4o",
-      "provider": "openai",
-      "cost_per_1k_input": 0.0025,
-      "cost_per_1k_output": 0.01,
-      "use_cases": [
-        "complex_code_optimization",
-        "architecture_design",
-        "multi_file_refactoring",
-        "security_analysis",
-        "critical_business_decisions"
+        "complex_content_generation",
+        "code_optimization",
+        "strategic_analysis",
+        "critical_decisions",
+        "architecture",
+        "complex_reasoning"
       ],
       "max_tokens": 16384,
-      "temperature_range": [0.0, 0.3],
-      "priority": "high",
-      "deprecated": true,
-      "migration_to": "gpt-5.1",
-      "note": "Устарела, мигрировать на gpt-5.1 для лучшего качества или DeepSeek Coder V3 для экономии"
-    },
-    "gpt-4-turbo": {
-      "name": "gpt-4-turbo-preview",
-      "provider": "openai",
-      "cost_per_1k_input": 0.01,
-      "cost_per_1k_output": 0.03,
-      "use_cases": [
-        "advanced_analysis",
-        "complex_reasoning",
-        "detailed_documentation",
-        "design_system_analysis"
-      ],
-      "max_tokens": 128000,
-      "temperature_range": [0.2, 0.7],
-      "priority": "high",
-      "deprecated": true,
-      "migration_to": "gpt-5.1"
+      "temperature_range": [0.3, 0.7],
+      "provider": "openrouter",
+      "recommended": true
     },
     "gpt-4o-mini": {
-      "name": "gpt-4o-mini",
-      "provider": "openai",
+      "name": "GPT-4o Mini",
       "cost_per_1k_input": 0.00015,
       "cost_per_1k_output": 0.0006,
       "use_cases": [
-        "simple_planning",
-        "basic_text_generation",
-        "listing_generation",
+        "simple_parsing",
         "data_extraction",
-        "simple_classification",
-        "routine_automation"
+        "validation",
+        "simple_analysis",
+        "query_generation",
+        "fallback"
       ],
       "max_tokens": 16384,
-      "temperature_range": [0.3, 0.9],
-      "priority": "low",
-      "recommended_for": [
-        "product_sourcing_planner",
-        "listing_generation",
-        "simple_analysis"
-      ]
+      "temperature_range": [0.1, 0.5],
+      "provider": "openai",
+      "recommended": true
     },
     "gpt-3.5-turbo": {
-      "name": "gpt-3.5-turbo",
-      "provider": "openai",
+      "name": "GPT-3.5 Turbo",
       "cost_per_1k_input": 0.0005,
       "cost_per_1k_output": 0.0015,
       "use_cases": [
-        "simple_text_processing",
-        "formatting",
-        "basic_translation",
-        "simple_qa"
+        "simple_parsing",
+        "data_extraction",
+        "validation",
+        "simple_analysis",
+        "query_generation"
       ],
-      "max_tokens": 16385,
-      "temperature_range": [0.5, 1.0],
-      "priority": "low",
-      "deprecated": true,
-      "migration_to": "gpt-4o-mini"
-    },
-    "claude-opus-4.1": {
-      "name": "claude-opus-4.1",
-      "provider": "anthropic",
-      "cost_per_1k_input": 0.015,
-      "cost_per_1k_output": 0.075,
-      "use_cases": [
-        "deep_code_review",
-        "security_analysis",
-        "performance_analysis",
-        "complex_reasoning",
-        "documentation_improvement"
-      ],
-      "max_tokens": 200000,
-      "temperature_range": [0.0, 0.3],
-      "priority": "highest",
-      "requires_api_key": "ANTHROPIC_API_KEY",
-      "note": "Лучший для глубокого анализа и ревью кода"
-    },
-    "claude-sonnet-4": {
-      "name": "claude-sonnet-4",
-      "provider": "anthropic",
-      "cost_per_1k_input": 0.003,
-      "cost_per_1k_output": 0.015,
-      "use_cases": [
-        "code_review",
-        "explaining_complex_logic",
-        "documentation",
-        "structured_analysis"
-      ],
-      "max_tokens": 200000,
-      "temperature_range": [0.2, 0.5],
-      "priority": "high",
-      "requires_api_key": "ANTHROPIC_API_KEY"
-    },
-    "claude-sonnet-3.7": {
-      "name": "claude-sonnet-3.7",
-      "provider": "anthropic",
-      "cost_per_1k_input": 0.003,
-      "cost_per_1k_output": 0.015,
-      "use_cases": [
-        "general_analysis",
-        "text_generation",
-        "data_processing"
-      ],
-      "max_tokens": 200000,
-      "temperature_range": [0.3, 0.7],
-      "priority": "medium",
-      "requires_api_key": "ANTHROPIC_API_KEY"
-    },
-    "claude-haiku-3.5": {
-      "name": "claude-haiku-3.5",
-      "provider": "anthropic",
-      "cost_per_1k_input": 0.00025,
-      "cost_per_1k_output": 0.00125,
-      "use_cases": [
-        "fast_analysis",
-        "simple_tasks",
-        "quick_responses",
-        "data_extraction"
-      ],
-      "max_tokens": 200000,
-      "temperature_range": [0.5, 0.9],
-      "priority": "low",
-      "requires_api_key": "ANTHROPIC_API_KEY",
-      "note": "Быстрая и дешевая модель для простых задач"
-    },
-    "codex": {
-      "name": "codex",
-      "provider": "openai",
-      "model_variants": [
-        "code-davinci-002",
-        "code-cushman-001"
-      ],
-      "cost_per_1k_input": 0.0,
-      "cost_per_1k_output": 0.0,
-      "use_cases": [
-        "code_generation",
-        "code_completion",
-        "single_file_implementations",
-        "boilerplate_code",
-        "small_iterative_edits"
-      ],
-      "max_tokens": 8000,
-      "temperature_range": [0.0, 0.3],
-      "priority": "medium",
-      "deprecated": true,
-      "note": "Deprecated OpenAI Codex, используй gpt-5.1, deepseek-coder-v3 или локальные модели",
-      "alternatives": [
-        "gpt-5.1",
-        "deepseek-coder-v3",
-        "ollama-codellama",
-        "ollama-deepseek-coder"
-      ]
-    },
-    "ollama-llama3.1": {
-      "name": "llama3.1",
-      "provider": "ollama",
-      "endpoint": "http://localhost:11434/api/generate",
-      "cost_per_1k_input": 0.0,
-      "cost_per_1k_output": 0.0,
-      "use_cases": [
-        "local_development",
-        "non_critical_tasks",
-        "prototyping",
-        "testing",
-        "offline_work"
-      ],
-      "max_tokens": 8192,
-      "temperature_range": [0.5, 0.9],
-      "priority": "free",
-      "requires_local_setup": true,
-      "note": "Бесплатная локальная модель, требует установки Ollama"
-    },
-    "ollama-codellama": {
-      "name": "codellama",
-      "provider": "ollama",
-      "endpoint": "http://localhost:11434/api/generate",
-      "cost_per_1k_input": 0.0,
-      "cost_per_1k_output": 0.0,
-      "use_cases": [
-        "code_generation",
-        "code_completion",
-        "code_explanation",
-        "refactoring",
-        "boilerplate_generation"
-      ],
-      "max_tokens": 16384,
-      "temperature_range": [0.0, 0.5],
-      "priority": "free",
-      "requires_local_setup": true,
-      "note": "Специализированная модель для кода, бесплатная локально"
-    },
-    "ollama-deepseek-coder": {
-      "name": "deepseek-coder",
-      "provider": "ollama",
-      "endpoint": "http://localhost:11434/api/generate",
-      "cost_per_1k_input": 0.0,
-      "cost_per_1k_output": 0.0,
-      "use_cases": [
-        "code_optimization",
-        "algorithmic_logic",
-        "mathematical_code",
-        "performance_optimization"
-      ],
-      "max_tokens": 16384,
-      "temperature_range": [0.0, 0.4],
-      "priority": "free",
-      "requires_local_setup": true,
-      "note": "Мощная модель для кода, бесплатная локально"
+      "max_tokens": 4096,
+      "temperature_range": [0.1, 0.5],
+      "provider": "openai"
     },
     "deepseek-chat-v3": {
-      "name": "deepseek-chat",
-      "provider": "deepseek",
-      "endpoint": "https://api.deepseek.com/v1/chat/completions",
-      "model_id": "deepseek-chat",
+      "name": "DeepSeek Chat V3",
       "cost_per_1k_input": 0.00014,
-      "cost_per_1k_output": 0.00028,
+      "cost_per_1k_output": 0.00014,
       "use_cases": [
-        "general_reasoning",
-        "complex_analysis",
-        "mathematical_problems",
-        "code_explanation",
-        "documentation"
+        "text_generation",
+        "content_generation",
+        "simple_analysis",
+        "product_planning",
+        "listing_generation"
       ],
-      "max_tokens": 64000,
-      "temperature_range": [0.0, 0.7],
-      "priority": "medium",
-      "requires_api_key": "DEEPSEEK_API_KEY",
-      "note": "Мощная модель для рассуждений и анализа, очень дешевая"
+      "max_tokens": 16384,
+      "temperature_range": [0.3, 0.7],
+      "provider": "deepseek",
+      "recommended": true
     },
     "deepseek-coder-v3": {
-      "name": "deepseek-coder",
-      "provider": "deepseek",
-      "endpoint": "https://api.deepseek.com/v1/chat/completions",
-      "model_id": "deepseek-coder",
+      "name": "DeepSeek Coder V3",
       "cost_per_1k_input": 0.00014,
-      "cost_per_1k_output": 0.00028,
+      "cost_per_1k_output": 0.00014,
       "use_cases": [
         "code_generation",
         "code_optimization",
-        "refactoring",
-        "algorithmic_logic",
-        "performance_optimization",
-        "mathematical_code"
+        "code_review",
+        "refactoring"
       ],
-      "max_tokens": 16000,
-      "temperature_range": [0.0, 0.4],
-      "priority": "medium",
-      "requires_api_key": "DEEPSEEK_API_KEY",
-      "note": "Специализированная модель для кода, очень дешевая и мощная"
+      "max_tokens": 16384,
+      "temperature_range": [0.1, 0.5],
+      "provider": "deepseek",
+      "recommended": true
     },
     "deepseek-reasoner-v1": {
-      "name": "deepseek-reasoner",
-      "provider": "deepseek",
-      "endpoint": "https://api.deepseek.com/v1/chat/completions",
-      "model_id": "deepseek-reasoner",
+      "name": "DeepSeek Reasoner V1",
       "cost_per_1k_input": 0.00055,
       "cost_per_1k_output": 0.002,
       "use_cases": [
+        "complex_analysis",
         "complex_reasoning",
-        "multi_step_problem_solving",
-        "architectural_decisions",
-        "deep_analysis",
-        "strategic_planning"
+        "strategic_planning",
+        "problem_solving"
       ],
-      "max_tokens": 64000,
-      "temperature_range": [0.0, 0.3],
-      "priority": "high",
-      "requires_api_key": "DEEPSEEK_API_KEY",
-      "note": "Модель с цепочкой рассуждений для сложных задач"
+      "max_tokens": 16384,
+      "temperature_range": [0.3, 0.7],
+      "provider": "deepseek"
     },
-    "deepseek-chat-v2": {
-      "name": "deepseek-chat-v2",
-      "provider": "deepseek",
-      "endpoint": "https://api.deepseek.com/v1/chat/completions",
-      "model_id": "deepseek-chat-v2",
-      "cost_per_1k_input": 0.00014,
-      "cost_per_1k_output": 0.00028,
+    "ollama-codellama": {
+      "name": "Ollama CodeLlama",
+      "cost_per_1k_input": 0,
+      "cost_per_1k_output": 0,
       "use_cases": [
-        "general_purpose",
-        "text_generation",
-        "analysis",
-        "reasoning"
+        "code_generation",
+        "code_optimization",
+        "local_development"
       ],
-      "max_tokens": 64000,
-      "temperature_range": [0.3, 0.8],
-      "priority": "medium",
-      "requires_api_key": "DEEPSEEK_API_KEY",
-      "deprecated": true,
-      "migration_to": "deepseek-chat-v3"
-    },
-    "ollama-mistral": {
-      "name": "mistral",
+      "max_tokens": 4096,
+      "temperature_range": [0.1, 0.5],
       "provider": "ollama",
-      "endpoint": "http://localhost:11434/api/generate",
-      "cost_per_1k_input": 0.0,
-      "cost_per_1k_output": 0.0,
+      "local": true,
+      "recommended": true
+    },
+    "ollama-llama3.1": {
+      "name": "Ollama Llama 3.1",
+      "cost_per_1k_input": 0,
+      "cost_per_1k_output": 0,
       "use_cases": [
-        "general_purpose",
         "text_generation",
-        "translation",
-        "summarization"
+        "simple_analysis",
+        "local_development",
+        "product_planning"
+      ],
+      "max_tokens": 4096,
+      "temperature_range": [0.3, 0.7],
+      "provider": "ollama",
+      "local": true,
+      "recommended": true
+    },
+    "gemini-2.0-flash": {
+      "name": "Gemini 2.0 Flash",
+      "cost_per_1k_input": 0.000075,
+      "cost_per_1k_output": 0.0003,
+      "use_cases": [
+        "verification",
+        "quality_check",
+        "content_review",
+        "alternative_analysis"
       ],
       "max_tokens": 8192,
-      "temperature_range": [0.5, 0.9],
-      "priority": "free",
-      "requires_local_setup": true
-    }
-  },
-  "workflow_mapping": {
-    "product-sourcing": {
-      "planner": "ollama-llama3.1",
-      "listing_generator": "ollama-llama3.1",
-      "fallback": "deepseek-chat-v3",
-      "alternative": "gpt-4o-mini",
-      "reason": "⭐ Приоритет: Ollama Llama3.1 (локально, бесплатно) → DeepSeek Chat V3 (облако, $0.00014/1K) → GPT-4o-mini (fallback). Простая задача планирования и генерации текста.",
-      "expected_savings": "100% экономия с Ollama, ~93% с DeepSeek"
+      "temperature_range": [0.1, 0.7],
+      "provider": "google",
+      "recommended": true
     },
-    "cursor-ai-optimizer": {
-      "optimizer": "ollama-codellama",
-      "fallback": "deepseek-coder-v3",
-      "alternative": "gpt-5.1",
-      "code_review": "claude-opus-4.1",
-      "reason": "⭐ Приоритет: Ollama Codellama (локально, бесплатно) → DeepSeek Coder V3 (облако, $0.00014/1K) → GPT-5.1 (только для критичных архитектурных изменений). Для ревью кода - Claude Opus 4.1.",
-      "expected_savings": "100% экономия с Ollama, ~98.6% с DeepSeek Coder V3"
-    },
-    "figma-design-sync": {
-      "analyzer": "ollama-mistral",
-      "fallback": "deepseek-chat-v3",
-      "alternative": "gpt-4o-mini",
-      "reason": "⭐ Приоритет: Ollama Mistral (локально, бесплатно) → DeepSeek Chat V3 (облако, $0.00014/1K) → GPT-4o-mini (fallback). Анализ дизайн-системы - простая задача.",
-      "expected_savings": "100% экономия с Ollama, ~90% с DeepSeek"
-    },
-    "code-generation": {
-      "generator": "ollama-codellama",
-      "fallback": "deepseek-coder-v3",
-      "alternative": "gpt-5.1",
-      "reason": "⭐ Приоритет: Ollama Codellama (локально, бесплатно) → DeepSeek Coder V3 (облако, $0.00014/1K) → GPT-5.1 (только для критичных задач). Генерация кода лучше через специализированные модели.",
-      "expected_savings": "100% экономия с Ollama, ~98.6% с DeepSeek"
-    },
-    "code-optimization": {
-      "optimizer": "deepseek-coder-v3",
-      "fallback": "ollama-deepseek-coder",
-      "alternative": "gpt-5.1",
-      "reason": "DeepSeek Coder специализируется на оптимизации кода и очень дешевый"
-    },
-    "complex-reasoning": {
-      "reasoner": "deepseek-reasoner-v1",
-      "fallback": "deepseek-chat-v3",
-      "alternative": "gpt-5.1",
-      "reason": "DeepSeek Reasoner отлично подходит для сложных рассуждений"
-    },
-    "code-review": {
-      "reviewer": "claude-opus-4.1",
-      "fallback": "claude-sonnet-4",
-      "reason": "Claude лучше всего подходит для глубокого ревью кода"
-    }
-  },
-  "model_selection_rules": {
-    "priority_order": [
-      "free_local_first",
-      "cheapest_cloud",
-      "best_quality"
-    ],
-    "free_local_first": {
-      "rule": "⭐ ВСЕГДА сначала пробуй локальные модели (Ollama) - 100% экономия, отличное качество для большинства задач",
-      "models": ["ollama-codellama", "ollama-deepseek-coder", "ollama-llama3.1", "ollama-mistral"],
-      "priority": "highest"
-    },
-    "cheapest_cloud": {
-      "rule": "⭐ Если локальные модели недоступны, используй DeepSeek (самые дешевые облачные модели)",
-      "models": ["deepseek-coder-v3", "deepseek-chat-v3", "deepseek-reasoner-v1", "gpt-4o-mini", "claude-haiku-3.5"],
-      "priority": "high"
-    },
-    "best_quality": {
-      "rule": "Для сложных задач используй лучшие модели",
-      "models": ["gpt-5.1", "claude-opus-4.1", "deepseek-coder-v3"]
-    }
-  },
-  "optimization_strategy": {
-    "rule_1": "⭐ ВСЕГДА сначала пробуй локальные модели Ollama - 100% экономия, отличное качество",
-    "rule_2": "⭐ Если Ollama недоступна, используй DeepSeek (Coder V3 для кода, Chat V3 для текста, Reasoner V1 для рассуждений) - очень дешево ($0.00014-0.00055/1K)",
-    "rule_3": "Используй GPT-5.1 или Claude Opus 4.1 ТОЛЬКО для критичных архитектурных изменений или глубокого ревью кода",
-    "rule_4": "Избегай GPT-4o и GPT-4-turbo - они устарели, используй GPT-5.1 или DeepSeek",
-    "rule_6": "Всегда проверяй, можно ли решить задачу более дешевой моделью",
-    "rule_7": "Группируй похожие задачи для батч-обработки",
-    "rule_8": "Кэшируй результаты повторяющихся запросов",
-    "rule_9": "Используй fallback механизм: локальная → DeepSeek → дешевая облачная → дорогая облачная",
-    "cost_savings_estimate": {
-      "product-sourcing": "~70% экономии (с $3-5 до $0.9-1.5 за 50 товаров) или 100% с Ollama",
-      "figma-design-sync": "~90% экономии (с $0.1 до $0.01 за анализ) или 100% с Ollama",
-      "code-generation": "100% экономия с ollama-codellama (бесплатно) или ~95% с deepseek-coder-v3",
-      "code-optimization": "~95% экономия с deepseek-coder-v3 (в 18 раз дешевле GPT-4o)",
-      "overall": "Ожидаемая экономия: 60-100% в зависимости от использования локальных моделей и DeepSeek"
-    }
-  },
-  "cloud_functions": {
-    "supabase_edge_functions": {
-      "enabled": true,
+    "gemini-2.0-flash-thinking": {
+      "name": "Gemini 2.0 Flash Thinking",
+      "cost_per_1k_input": 0.000075,
+      "cost_per_1k_output": 0.0003,
       "use_cases": [
-        "ai_model_routing",
-        "request_batching",
-        "response_caching",
-        "cost_optimization"
+        "complex_reasoning",
+        "verification",
+        "quality_check",
+        "detailed_analysis"
       ],
-      "location": "supabase/functions/ai-router"
-    },
-    "vercel_functions": {
-      "enabled": false,
-      "note": "Опционально для дополнительных сервисов"
+      "max_tokens": 8192,
+      "temperature_range": [0.1, 0.5],
+      "provider": "google"
     }
   },
-  "version": "2.0.0",
-  "updated": "2025-01-27",
-  "changelog": {
-    "2.0.0": [
-      "Добавлена поддержка GPT-5.1 через OpenRouter",
-      "Добавлены модели Claude (Opus 4.1, Sonnet 4, Sonnet 3.7, Haiku 3.5)",
-      "Добавлены локальные модели Ollama (llama3.1, codellama, deepseek-coder, mistral)",
-      "Добавлена поддержка Codex (deprecated, с альтернативами)",
-      "Добавлена стратегия выбора моделей с приоритетом на бесплатные локальные",
-      "Добавлена конфигурация облачных функций (Supabase Edge Functions)",
-      "Добавлены облачные модели DeepSeek (Chat V3, Coder V3, Reasoner V1) - очень дешевые и мощные"
-    ]
+  "task_model_mapping": {
+    "product_planning": "ollama-llama3.1",
+    "query_generation": "gpt-4o-mini",
+    "data_parsing": "gpt-4o-mini",
+    "validation": "gpt-4o-mini",
+    "content_generation": "deepseek-chat-v3",
+    "listing_generation": "deepseek-chat-v3",
+    "code_optimization": "ollama-codellama",
+    "code_generation": "ollama-codellama",
+    "design_analysis": "gpt-4o-mini",
+    "strategic_analysis": "gpt-5.1",
+    "architecture": "gpt-5.1",
+    "complex_reasoning": "deepseek-reasoner-v1",
+    "verification": "gemini-2.0-flash",
+    "quality_check": "gemini-2.0-flash"
+  },
+  "optimization_rules": {
+    "use_caching": true,
+    "batch_similar_requests": true,
+    "minimize_prompt_length": true,
+    "use_streaming_for_long_responses": false,
+    "temperature_guidelines": {
+      "deterministic": 0.1,
+      "balanced": 0.5,
+      "creative": 0.7
+    }
+  },
+  "cost_tracking": {
+    "enabled": true,
+    "alert_threshold_daily": 10,
+    "alert_threshold_monthly": 100
   }
 }
+
 

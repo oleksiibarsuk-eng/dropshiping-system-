@@ -10,6 +10,11 @@ SCRIPTS_DIR := scripts
 # Path to env sync script
 SYNC_ENV_SCRIPT := $(SCRIPTS_DIR)/sync_env.sh
 
+# Build scripts
+BUILD_FAST_SCRIPT := $(SCRIPTS_DIR)/build-fast.sh
+DOCKER_BUILD_FAST_SCRIPT := $(SCRIPTS_DIR)/docker-build-fast.sh
+BUILD_METRICS_SCRIPT := $(SCRIPTS_DIR)/build-metrics.sh
+
 # Helper: choose package runner (pnpm > npm > yarn)
 define run_js
 if command -v pnpm >/dev/null 2>&1; then \
@@ -27,6 +32,16 @@ endef
 .PHONY: help
 help:
 	@echo "Available targets:"
+	@echo ""
+	@echo "🚀 Fast Build Commands:"
+	@echo "  make build-fast              - Fast build with parallel execution and caching"
+	@echo "  make build-cache            - Build with dependency caching"
+	@echo "  make build-watch             - Incremental build with watch mode"
+	@echo "  make build-prod-optimized   - Production build with all optimizations"
+	@echo "  make docker-build-fast      - Fast Docker build with BuildKit"
+	@echo "  make build-metrics          - Show build performance metrics"
+	@echo ""
+	@echo "💻 Development:"
 	@echo "  make sync-env    - Generate .env from Bitwarden CLI"
 	@echo "  make dev         - Start dev server"
 	@echo "  make test        - Run tests"
@@ -107,4 +122,79 @@ check-tools:
 	@command -v bw >/dev/null && echo "✅ bw (Bitwarden) found" || echo "❌ bw missing"
 	@command -v jq >/dev/null && echo "✅ jq found" || echo "❌ jq missing"
 	@if [ -f .gitignore ]; then echo "✅ .gitignore exists"; else echo "❌ .gitignore MISSING (Security Risk)"; fi
+
+# ============================================================
+# 🚀 FAST BUILD COMMANDS
+# ============================================================
+
+.PHONY: build-fast
+build-fast:
+	@echo "🚀 Fast build with parallel execution..."
+	@if [ ! -x "$(BUILD_FAST_SCRIPT)" ]; then \
+	  echo "Fixing permissions for $(BUILD_FAST_SCRIPT)..."; \
+	  chmod +x $(BUILD_FAST_SCRIPT); \
+	fi
+	@$(BUILD_METRICS_SCRIPT) start "fast-build"
+	@$(BUILD_FAST_SCRIPT) || ($(BUILD_METRICS_SCRIPT) end "fast-build" && exit 1)
+	@$(BUILD_METRICS_SCRIPT) end "fast-build"
+
+.PHONY: build-cache
+build-cache:
+	@echo "📦 Building with dependency caching..."
+	@cd web && \
+	if command -v pnpm >/dev/null 2>&1; then \
+	  pnpm install --frozen-lockfile && pnpm run build; \
+	elif command -v npm >/dev/null 2>&1; then \
+	  npm ci && npm run build; \
+	elif command -v yarn >/dev/null 2>&1; then \
+	  yarn install --frozen-lockfile && yarn build; \
+	fi
+
+.PHONY: build-watch
+build-watch:
+	@echo "👀 Starting incremental build with watch mode..."
+	@cd web && \
+	if command -v pnpm >/dev/null 2>&1; then \
+	  pnpm run dev; \
+	elif command -v npm >/dev/null 2>&1; then \
+	  npm run dev; \
+	elif command -v yarn >/dev/null 2>&1; then \
+	  yarn dev; \
+	fi
+
+.PHONY: build-prod-optimized
+build-prod-optimized:
+	@echo "⚡ Production build with all optimizations..."
+	@$(BUILD_METRICS_SCRIPT) start "prod-optimized"
+	@cd web && \
+	export NODE_ENV=production && \
+	export NEXT_TELEMETRY_DISABLED=1 && \
+	if command -v pnpm >/dev/null 2>&1; then \
+	  pnpm install --frozen-lockfile && pnpm run build; \
+	elif command -v npm >/dev/null 2>&1; then \
+	  npm ci && npm run build; \
+	elif command -v yarn >/dev/null 2>&1; then \
+	  yarn install --frozen-lockfile && yarn build; \
+	fi
+	@$(BUILD_METRICS_SCRIPT) end "prod-optimized"
+	@echo "✅ Optimized production build completed!"
+
+.PHONY: docker-build-fast
+docker-build-fast:
+	@echo "🐳 Fast Docker build with BuildKit..."
+	@if [ ! -x "$(DOCKER_BUILD_FAST_SCRIPT)" ]; then \
+	  echo "Fixing permissions for $(DOCKER_BUILD_FAST_SCRIPT)..."; \
+	  chmod +x $(DOCKER_BUILD_FAST_SCRIPT); \
+	fi
+	@$(BUILD_METRICS_SCRIPT) start "docker-build"
+	@$(DOCKER_BUILD_FAST_SCRIPT) || ($(BUILD_METRICS_SCRIPT) end "docker-build" && exit 1)
+	@$(BUILD_METRICS_SCRIPT) end "docker-build"
+
+.PHONY: build-metrics
+build-metrics:
+	@if [ ! -x "$(BUILD_METRICS_SCRIPT)" ]; then \
+	  echo "Fixing permissions for $(BUILD_METRICS_SCRIPT)..."; \
+	  chmod +x $(BUILD_METRICS_SCRIPT); \
+	fi
+	@$(BUILD_METRICS_SCRIPT) stats
 

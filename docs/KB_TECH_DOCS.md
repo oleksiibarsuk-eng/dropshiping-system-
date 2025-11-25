@@ -231,7 +231,10 @@ Content:
 
 ## Nodes
 - HTTP Request (AutoDS)
-- OpenAI (GPT-4)
+- OpenAI (GPT-5.1 через OpenRouter)
+- DeepSeek (дешевая альтернатива)
+- Ollama (локальные модели)
+- Google Gemini (для проверки)
 - Supabase (Insert)
 - Telegram (Send Message)
 
@@ -268,9 +271,57 @@ Status: current
 - **AI агенты** — для использования в разработке
 - **Onboarding** — для обучения новых разработчиков
 
+## AI Модели и Оптимизация
+
+### Стратегия использования моделей
+
+Система использует различные AI модели в зависимости от сложности задачи:
+
+- **GPT-5.1**: Сложные задачи (архитектура, стратегический анализ)
+- **DeepSeek Chat/Coder V3**: Генерация контента и кода (дешево)
+- **Ollama (локально)**: Код и текст (бесплатно)
+- **Gemini 2.0 Flash**: Проверка качества и альтернативный анализ
+- **GPT-4o Mini**: Fallback для простых задач
+- **GPT-3.5 Turbo**: Очень простые задачи (валидация, трансформация)
+
+Подробнее: [AI_MODELS_OPTIMIZATION.md](AI_MODELS_OPTIMIZATION.md)
+
+### Кэширование AI результатов
+
+Для экономии токенов и снижения стоимости используется кэширование результатов AI запросов:
+
+- **Таблица**: `ai_cache` в Supabase
+- **TTL**: 7 дней по умолчанию
+- **Ключ кэша**: SHA-256 хэш от входных данных
+
+Подробнее: [sql/ai_cache_table.sql](sql/ai_cache_table.sql)
+
+### Coding Agent с GPT-5.1
+
+Автоматизированный инструмент разработки на основе GPT-5.1 и OpenAI Agents SDK:
+
+- **Создание проектов**: Генерация новых проектов с нуля по описанию
+- **Редактирование кода**: Изменение существующего кода через `apply_patch`
+- **Выполнение команд**: Установка зависимостей и запуск проектов через shell
+- **Поиск информации**: Получение актуальной документации через web search
+
+**Файлы:**
+- `scripts/coding_agent.py` - основной скрипт агента
+- `scripts/setup_coding_agent.sh` - скрипт установки
+- `requirements.txt` - Python зависимости
+
+**Использование:**
+```bash
+python3 scripts/coding_agent.py "Создай простое React приложение"
+```
+
+Подробнее: [SETUP_CODING_AGENT.md](SETUP_CODING_AGENT.md)
+
 ## См. также
 
 - [KB_MAIN.md](KB_MAIN.md) — главная страница базы знаний
 - [SETUP_*.md](SETUP_EBAY.md) — гайды по настройке платформ
+- [AI_MODELS_OPTIMIZATION.md](AI_MODELS_OPTIMIZATION.md) — оптимизация использования AI моделей
+- [SETUP_CODING_AGENT.md](SETUP_CODING_AGENT.md) — настройка Coding Agent с GPT-5.1
 - [Шаблон для Notion](../../templates/notion/tech-docs-template.md)
 

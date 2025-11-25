@@ -1,0 +1,72 @@
+{
+  "setup_date": "2025-01-27T00:00:00Z",
+  "last_updated": "2025-01-27T00:00:00Z",
+  "tools": {
+    "git": false,
+    "node": false,
+    "python3": false,
+    "bw": false,
+    "jq": false,
+    "supabase": false,
+    "docker": false,
+    "pnpm": false
+  },
+  "environment": {
+    "env_file_exists": false,
+    "bitwarden_session": false
+  },
+  "supabase": {
+    "linked": false,
+    "logged_in": false,
+    "migrations_applied": false,
+    "ai_router_deployed": false
+  },
+  "dependencies": {
+    "node_installed": false,
+    "python_installed": false
+  },
+  "platforms": {
+    "shopify": {
+      "configured": false,
+      "api_key_saved": false,
+      "notes": ""
+    },
+    "ebay": {
+      "configured": false,
+      "api_keys_saved": false,
+      "notes": ""
+    },
+    "meta": {
+      "configured": false,
+      "api_key_saved": false,
+      "notes": ""
+    },
+    "autods": {
+      "configured": false,
+      "api_key_saved": false,
+      "notes": ""
+    },
+    "n8n": {
+      "configured": false,
+      "instance_url": "",
+      "notes": ""
+    },
+    "openai": {
+      "configured": false,
+      "api_key_saved": false,
+      "notes": ""
+    },
+    "telegram": {
+      "configured": false,
+      "bot_token_saved": false,
+      "notes": ""
+    }
+  },
+  "next_steps": [
+    "Запустить: ./scripts/setup_project.sh",
+    "Настроить платформы согласно docs/PHASE_0_CHECKLIST.md",
+    "Сохранить API ключи в Bitwarden",
+    "Развернуть AI Router в Supabase"
+  ]
+}
+

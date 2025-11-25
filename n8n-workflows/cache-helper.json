@@ -1,0 +1,122 @@
+{
+  "name": "AI Cache Helper",
+  "nodes": [
+    {
+      "parameters": {
+        "functionCode": "// Helper function for AI caching\n// Use this in other workflows to check cache before calling AI\n\nconst cacheKey = $input.item.json.cache_key;\nconst cacheTable = $input.item.json.cache_table || 'ai_cache';\nconst ttl = $input.item.json.ttl || 7 * 24 * 60 * 60 * 1000; // 7 days default\n\n// Generate cache key if not provided\nif (!cacheKey) {\n  const data = $input.item.json.data;\n  const hash = require('crypto')\n    .createHash('sha256')\n    .update(JSON.stringify(data))\n    .digest('hex');\n  \n  return {\n    json: {\n      cache_key: `ai_${hash}`,\n      cache_table: cacheTable,\n      ttl: ttl,\n      should_cache: true\n    }\n  };\n}\n\nreturn {\n  json: {\n    cache_key: cacheKey,\n    cache_table: cacheTable,\n    ttl: ttl,\n    should_cache: true\n  }\n};"
+      },
+      "name": "Generate Cache Key",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableName": "={{ $json.cache_table }}",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cache_key",
+              "condition": "equal",
+              "keyValue": "={{ $json.cache_key }}"
+            },
+            {
+              "keyName": "expires_at",
+              "condition": "largerEqual",
+              "keyValue": "={{ new Date().toISOString() }}"
+            }
+          ]
+        }
+      },
+      "name": "Check Cache",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.length }}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "name": "Cache Hit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Return cached result\nconst cached = $input.item.json[0];\nreturn {\n  json: {\n    result: cached.result,\n    from_cache: true,\n    cached_at: cached.created_at,\n    expires_at: cached.expires_at\n  }\n};"
+      },
+      "name": "Return Cached",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Prepare for AI call - cache key is ready\nreturn $input.item.json;"
+      },
+      "name": "Prepare AI Call",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [850, 400]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "tableName": "={{ $node['Generate Cache Key'].json.cache_table }}",
+        "columns": "cache_key,result,expires_at",
+        "values": "={{ $node['Generate Cache Key'].json.cache_key }},={{ JSON.stringify($json.result) }},={{ new Date(Date.now() + $node['Generate Cache Key'].json.ttl).toISOString() }}"
+      },
+      "name": "Save to Cache",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1250, 400],
+      "credentials": {
+        "supabaseApi": {
+          "id": "supabase",
+          "name": "Supabase"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Generate Cache Key": {
+      "main": [[{"node": "Check Cache", "type": "main", "index": 0}]]
+    },
+    "Check Cache": {
+      "main": [[{"node": "Cache Hit?", "type": "main", "index": 0}]]
+    },
+    "Cache Hit?": {
+      "main": [
+        [{"node": "Return Cached", "type": "main", "index": 0}],
+        [{"node": "Prepare AI Call", "type": "main", "index": 0}]
+      ]
+    },
+    "Prepare AI Call": {
+      "main": [[{"node": "Save to Cache", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "id": "ai-cache-helper",
+  "meta": {
+    "description": "Helper workflow for AI caching. Use as sub-workflow or copy nodes to other workflows."
+  }
+}
+
+

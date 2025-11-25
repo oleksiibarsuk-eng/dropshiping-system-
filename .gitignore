@@ -29,9 +29,11 @@ yarn-error.log*
 .env
 .env.*
 !.env.example
+!.env.local.example
 .env.development.local
 .env.test.local
 .env.production.local
+.env.local
 
 # Vercel
 .vercel
@@ -73,6 +75,14 @@ tmp/
 temp/
 *.tmp
 
+# Project setup status
+PROJECT_SETUP_STATUS.json
+auto_setup_state.json
+setup_checkpoints.json
+
+# Coding Agent workspace
+coding-agent-workspace/
+
 # Accessibility check results
 accessibility-results.json
 results.json
@@ -86,6 +96,10 @@ Thumbs.db
 *.backup
 *~
 
+# Cursor API cache
+.cursor-api-cache.json
+.cache/
+
 
 # Personal information - prevent accidental commits
 # Email addresses as filenames
@@ -95,3 +109,6 @@ Thumbs.db
 *@*.edu
 # Specific pattern for email files in docs
 docs/*@*
+
+# Cursor examples (опционально)
+# examples/cursor-*.js

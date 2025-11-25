@@ -1,0 +1,128 @@
+version: '3.8'
+
+services:
+  # Web Dashboard (Next.js)
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    container_name: dropshipping-web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    env_file:
+      - ./web/.env.local
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    restart: unless-stopped
+    networks:
+      - dropshipping-network
+
+  # Production build (опционально)
+  web-prod:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: dropshipping-web-prod
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_TELEMETRY_DISABLED=1
+      - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    env_file:
+      - ./web/.env.local
+    restart: unless-stopped
+    networks:
+      - dropshipping-network
+    profiles:
+      - production
+
+  # Supabase Edge Functions (для локальной разработки)
+  supabase-functions:
+    build:
+      context: ./supabase/functions
+      dockerfile: Dockerfile
+    container_name: dropshipping-supabase-functions
+    ports:
+      - "54321:54321"
+    environment:
+      - DENO_ENV=development
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    volumes:
+      - ./supabase/functions:/app
+    restart: unless-stopped
+    networks:
+      - dropshipping-network
+    profiles:
+      - development
+
+  # n8n - Workflow Orchestrator
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: dropshipping-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-changeme}
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678}
+      - GENERIC_TIMEZONE=Europe/Kiev
+      - TZ=Europe/Kiev
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-changeme-encryption-key}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n-workflows:/data/n8n-workflows
+    restart: unless-stopped
+    networks:
+      - dropshipping-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5678/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Ollama (для локальных AI моделей) - опционально
+  ollama:
+    image: ollama/ollama:latest
+    container_name: dropshipping-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - dropshipping-network
+    profiles:
+      - ai-local
+
+volumes:
+  n8n_data:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  dropshipping-network:
+    driver: bridge
+

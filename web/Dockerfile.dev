@@ -1,0 +1,30 @@
+# Development Dockerfile для hot-reload
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Установка зависимостей
+RUN apk add --no-cache libc6-compat
+
+# Копируем файлы зависимостей
+COPY package.json package-lock.json* ./
+
+# Устанавливаем зависимости с BuildKit cache mount
+RUN --mount=type=cache,target=/root/.npm \
+  if [ -f package-lock.json ]; then npm ci; \
+  else echo "Lockfile not found." && exit 1; \
+  fi
+
+# Копируем остальные файлы
+COPY . .
+
+# Открываем порт
+EXPOSE 3000
+
+# Переменные окружения для разработки
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Запускаем dev сервер
+CMD ["npm", "run", "dev"]
+

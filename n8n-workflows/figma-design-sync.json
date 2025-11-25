@@ -82,21 +82,20 @@
     },
     {
       "parameters": {
-        "model": "gpt-4o-mini",
+        "model": "gpt-3.5-turbo",
         "options": {
-          "temperature": 0.6,
-          "maxTokens": 2000
+          "temperature": 0.5,
+          "maxTokens": 800
         },
-        "note": "Рекомендуется: DeepSeek Chat V3 ($0.00014/1K) или локальные модели Ollama (бесплатно). См. docs/AI_MODELS_OPTIMIZATION.md",
         "messages": {
           "values": [
             {
               "role": "system",
-              "content": "You are a design system analyzer. Analyze the Figma components and provide recommendations for:\n1. Missing components that should be added\n2. Naming inconsistencies\n3. Component organization improvements\n4. Design token suggestions\n\nRespond in JSON format with structure:\n{\n  \"recommendations\": [...],\n  \"priority\": \"high/medium/low\",\n  \"estimated_effort\": \"X hours\"\n}"
+              "content": "Design system analyzer. Analyze Figma components and provide recommendations.\n\nReturn JSON:\n{\"recommendations\":[...],\"priority\":\"high/medium/low\",\"estimated_effort\":\"X hours\"}\n\nFocus: missing components, naming, organization, design tokens."
             },
             {
               "role": "user",
-              "content": "Analyze this Figma design system:\n\nComponents: {{ JSON.stringify($json.components) }}\nColors: {{ $json.color_count }}\nTypography styles: {{ $json.typography_count }}\n\nProvide actionable recommendations."
+              "content": "=Components: {{ JSON.stringify($json.components) }}\nColors: {{ $json.color_count }}\nTypography: {{ $json.typography_count }}\n\nAnalyze and provide recommendations."
             }
           ]
         }

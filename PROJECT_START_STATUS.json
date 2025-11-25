@@ -1,0 +1,108 @@
+{
+  "start_date": "2024-12-19",
+  "status": "in_progress",
+  "groups": {
+    "group_1_infrastructure": {
+      "name": "Инфраструктура и окружение",
+      "model": "gpt-3.5-turbo",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Проверка системных требований",
+        "Установка зависимостей",
+        "Проверка структуры проекта"
+      ]
+    },
+    "group_2_config": {
+      "name": "Конфигурация окружения",
+      "model": "gpt-4o",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Настройка Supabase",
+        "Создание .env.local",
+        "Синхронизация секретов из Bitwarden"
+      ]
+    },
+    "group_3_web_dashboard": {
+      "name": "Web Dashboard",
+      "model": "gpt-4o",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Запуск dev сервера",
+        "Проверка функциональности",
+        "Тестирование UI"
+      ]
+    },
+    "group_4_platforms_1": {
+      "name": "Настройка платформ (часть 1)",
+      "model": "gpt-3.5-turbo",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Telegram Bot",
+        "OpenAI API",
+        "Supabase"
+      ]
+    },
+    "group_5_platforms_2": {
+      "name": "Настройка платформ (часть 2)",
+      "model": "gpt-4o",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Shopify",
+        "AutoDS"
+      ]
+    },
+    "group_6_platforms_3": {
+      "name": "Настройка платформ (часть 3)",
+      "model": "gpt-4-turbo",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "eBay",
+        "Meta Business Suite"
+      ]
+    },
+    "group_7_n8n": {
+      "name": "n8n Workflows",
+      "model": "gpt-4o",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Настройка n8n",
+        "Импорт workflows",
+        "Настройка интеграций"
+      ]
+    },
+    "group_8_ai_agents": {
+      "name": "AI Агенты",
+      "model": "gpt-4-turbo",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Проверка промптов агентов",
+        "Настройка AI Router",
+        "Тестирование агентов"
+      ]
+    },
+    "group_9_documentation": {
+      "name": "Документация и отчетность",
+      "model": "gpt-3.5-turbo",
+      "status": "pending",
+      "progress": 0,
+      "tasks": [
+        "Обновление документации",
+        "Создание отчета о готовности",
+        "Проверка безопасности"
+      ]
+    }
+  },
+  "overall_progress": 0,
+  "estimated_completion": null,
+  "notes": [],
+  "blockers": []
+}
+

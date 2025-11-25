@@ -14,21 +14,20 @@
     },
     {
       "parameters": {
-        "model": "gpt-4o-mini",
+        "model": "gpt-3.5-turbo",
         "options": {
-          "temperature": 0.7,
-          "maxTokens": 2000
+          "temperature": 0.3,
+          "maxTokens": 500
         },
-        "note": "Рекомендуется: DeepSeek Chat V3 ($0.00014/1K) или локальные модели Ollama (бесплатно). См. docs/AI_MODELS_OPTIMIZATION.md",
         "messages": {
           "values": [
             {
               "role": "system",
-              "content": "You are a dropshipping product analyst powered by Cursor AI.\n\nTask: Find profitable camera products from AutoDS suppliers.\n\nRules:\n- Focus on brands: Sony, Canon, Fuji, Panasonic, Ricoh\n- Avoid cheap brands (Nikon D3xxx series, generic Chinese)\n- Target price range: 300-800 EUR\n- Margin must be minimum 25%\n\nReturn ONLY a JSON array of search queries with metadata:\n[\n  {\n    \"query\": \"Sony A6400 mirrorless camera\",\n    \"expected_price_range\": [600, 700],\n    \"target_margin\": 30,\n    \"priority\": \"high\"\n  }\n]"
+              "content": "Dropshipping product analyst. Generate JSON array of search queries.\n\nRules:\n- Brands: Sony, Canon, Fuji, Panasonic, Ricoh\n- Avoid: Nikon D3xxx, generic Chinese\n- Price: 300-800 EUR\n- Margin: min 25%\n\nReturn ONLY JSON:\n[{\"query\":\"Sony A6400\",\"expected_price_range\":[600,700],\"target_margin\":30,\"priority\":\"high\"}]"
             },
             {
               "role": "user",
-              "content": "=Category: {{ $json.body.category }}\nLimit: {{ $json.body.limit }}\nAdditional filters: {{ $json.body.filters || 'None' }}\n\nGenerate search queries for products."
+              "content": "=Category: {{ $json.body.category }}\nLimit: {{ $json.body.limit }}\nFilters: {{ $json.body.filters || 'None' }}\n\nGenerate search queries."
             }
           ]
         }
@@ -104,21 +103,20 @@
     },
     {
       "parameters": {
-        "model": "gpt-4o-mini",
+        "model": "gpt-4-turbo-preview",
         "options": {
-          "temperature": 0.8,
-          "maxTokens": 1500
+          "temperature": 0.7,
+          "maxTokens": 1000
         },
-        "note": "Рекомендуется: DeepSeek Chat V3 ($0.00014/1K) или локальные модели Ollama (бесплатно). См. docs/AI_MODELS_OPTIMIZATION.md",
         "messages": {
           "values": [
             {
               "role": "system",
-              "content": "You are Cursor AI Listing Generator for dropshipping.\n\nCreate SEO-optimized listings for eBay and Shopify.\n\nReturn ONLY JSON:\n{\n  \"ebay_title\": \"80 chars max\",\n  \"shopify_description\": \"HTML, 200-300 words\",\n  \"features\": [\"bullet\", \"points\"],\n  \"seo_keywords\": [\"keyword1\", \"keyword2\"]\n}"
+              "content": "SEO-optimized listing generator for dropshipping.\n\nReturn ONLY JSON:\n{\"ebay_title\":\"80 chars max\",\"shopify_description\":\"HTML 200-300 words\",\"features\":[\"bullet\"],\"seo_keywords\":[\"keyword\"]}"
             },
             {
               "role": "user",
-              "content": "=Product:\nTitle: {{ $json.title }}\nPrice: {{ $json.price }}\nDescription: {{ $json.description }}\n\nGenerate listing for eBay and Shopify."
+              "content": "=Title: {{ $json.title }}\nPrice: {{ $json.price }}\nDescription: {{ $json.description }}\n\nGenerate listing."
             }
           ]
         }

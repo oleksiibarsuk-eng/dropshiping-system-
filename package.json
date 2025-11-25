@@ -6,7 +6,8 @@
   "scripts": {
     "accessibility-check": "node scripts/accessibility-checker.js",
     "setup-shopify": "node scripts/setup_shopify_automation.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky install"
   },
   "keywords": [
     "accessibility",
@@ -17,9 +18,20 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "commander": "^11.1.0",
-    "puppeteer": "^21.5.0"
+    "commander": "^14.0.2",
+    "puppeteer": "^24.31.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.0"
+  },
+  "lint-staged": {
+    "web/**/*.{js,jsx,ts,tsx}": [
+      "cd web && npm run lint -- --fix",
+      "git add"
+    ],
+    "*.{js,jsx,ts,tsx,json,md}": [
+      "prettier --write"
+    ]
+  }
 }
-
